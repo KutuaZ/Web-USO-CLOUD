@@ -28,28 +28,28 @@ export class Inicio {
       descripcion: 'Maquinas virtuales linux y windows de alto rendimiento con alamacenamiento NVMe.',
       imagen: 'img/vps.png',
       alt: 'Servidores VPS',
-      ruta: '/vps'
+      ruta: '/categoria/vps'
     },
     {
       titulo: '2. Bases de Datos (DBaaS)',
       descripcion: 'Motores relacionales y en memoria listos para producción con respaldos automáticos.',
       imagen: 'img/bases-datos.png',
       alt: 'Bases de Datos',
-      ruta: '/bases-datos'
+      ruta: '/categoria/bases-datos'
     },
     {
       titulo: '3. Contenedores & K8s',
       descripcion: 'Despliega tus microservicios en Docker y clusters Kubernetes sin fricción.',
       imagen: 'img/contenedores.png',
       alt: 'Contenedores',
-      ruta: '/contenedores'
+      ruta: '/categoria/contenedores'
     },
     {
       titulo: '4. Ciberseguridad & AIOps',
       descripcion: 'Protección WAF, respaldos y diagnóstico inteligente de logs mediante IA.',
       imagen: 'img/aiops.png',
       alt: 'Ciberseguridad & AIOps',
-      ruta: '/aiops'
+      ruta: '/categoria/aiops'
     }
   ];
 

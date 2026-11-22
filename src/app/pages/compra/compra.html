@@ -1,4 +1,9 @@
 <div class="container">
+    <a [routerLink]="categorySlug ? ['/categoria', categorySlug] : ['/']" class="checkout-back">
+        <i class="bi bi-arrow-left"></i>
+        Volver
+    </a>
+
     <section class="hero">
         <h1>Confirma tu suscripción</h1>
         <p>Revisa el resumen de tu plan antes de activar el servicio.</p>

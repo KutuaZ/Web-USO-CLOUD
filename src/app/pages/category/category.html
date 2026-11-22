@@ -1,0 +1,22 @@
+<div class="container" *ngIf="category">
+    <a routerLink="/" class="category-back">
+        <i class="bi bi-arrow-left"></i>
+        Volver al inicio
+    </a>
+
+    <section class="hero">
+        <h1>{{ category.title }}</h1>
+        <p>{{ category.subtitle }}</p>
+    </section>
+
+    <section class="row g-4 grid-products">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let product of category.products">
+            <app-product-card
+                [product]="product"
+                [category]="category.category"
+                [categorySlug]="category.slug"
+                [buttonText]="category.buttonText">
+            </app-product-card>
+        </div>
+    </section>
+</div>

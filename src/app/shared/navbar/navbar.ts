@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   imports: [CommonModule, RouterLink],
@@ -9,18 +9,25 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
   templateUrl: './navbar.html',
 })
 export class Navbar {
-
-  mostrarVolverInicio = false;
   menuServiciosAbierto = false;
   menuUsuarioAbierto = false;
 
   constructor(private router: Router) {
-    this.mostrarVolverInicio = this.router.url !== '/';
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
-        this.mostrarVolverInicio = event.urlAfterRedirects !== '/';
-      }
-    });
+  }
+
+  navegarInicio(event: Event) {
+    event.preventDefault();
+    void this.router.navigate(['/']);
+  }
+
+  navegarCategoria(event: Event, slug: string) {
+    event.preventDefault();
+    void this.router.navigate(['/categoria', slug]);
+  }
+
+  navegarLogin(event: Event) {
+    event.preventDefault();
+    void this.router.navigate(['/login']);
   }
 
   alternarServicios() {

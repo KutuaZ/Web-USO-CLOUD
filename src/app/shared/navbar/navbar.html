@@ -8,19 +8,13 @@
         </a>
         <nav>
             <ul class="nav-links">
-                <li *ngIf="mostrarVolverInicio">
-                    <a routerLink="/">
-                        <i class="bi bi-arrow-left"></i>
-                        Volver al Inicio
-                    </a>
-                </li>
-                <li *ngIf="!mostrarVolverInicio"><a routerLink="/">Inicio</a></li>
-                <li><a routerLink="/vps">Servidores VPS</a></li>
-                <li><a routerLink="/bases-datos">Bases de Datos</a></li>
-                <li><a routerLink="/contenedores">Contenedores</a></li>
-                <li><a routerLink="/aiops">Ciberseguridad & AIOps</a></li>
+                <li><a href="/" (click)="navegarInicio($event)">Inicio</a></li>
+                <li><a href="/categoria/vps" (click)="navegarCategoria($event, 'vps')">Servidores VPS</a></li>
+                <li><a href="/categoria/bases-datos" (click)="navegarCategoria($event, 'bases-datos')">Bases de Datos</a></li>
+                <li><a href="/categoria/contenedores" (click)="navegarCategoria($event, 'contenedores')">Contenedores</a></li>
+                <li><a href="/categoria/aiops" (click)="navegarCategoria($event, 'aiops')">Ciberseguridad & AIOps</a></li>
                 <li>
-                    <a routerLink="/login" class="nav-login">
+                    <a href="/login" class="nav-login" (click)="navegarLogin($event)">
                         <i class="bi bi-person-circle"></i> 
                         Iniciar Sesión
                     </a>

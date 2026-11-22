@@ -22,5 +22,6 @@ export interface Product {
 export class ProductCard {
   @Input({ required: true }) product!: Product;
   @Input({ required: true }) category = '';
+  @Input({ required: true }) categorySlug = '';
   @Input() buttonText = 'Solicitar servicio';
 }

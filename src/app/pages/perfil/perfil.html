@@ -21,12 +21,12 @@
                     <p>{{ servicio.categoria }} · <strong>{{ servicio.precio }}</strong></p>
                     <span class="badge-discount">{{ servicio.estado }}</span>
                 </div>
-                <a routerLink="/vps" class="btn mt-2">Explorar más planes</a>
+                <a routerLink="/categoria/vps" class="btn mt-2">Explorar más planes</a>
             </div>
 
             <div *ngIf="serviciosActivos.length === 0">
                 <p>Aún no tienes servicios cloud activos en tu cuenta.</p>
-                <a routerLink="/vps" class="btn">Ver catálogo de servicios</a>
+                <a routerLink="/categoria/vps" class="btn">Ver catálogo de servicios</a>
             </div>
         </article>
     </section>

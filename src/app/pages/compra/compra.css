@@ -1,0 +1,8 @@
+.checkout-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+    text-decoration: none;
+}
