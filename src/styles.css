@@ -183,7 +183,7 @@ body {
     position: absolute;
     top: calc(100% + 0.6rem);
     right: 0;
-    min-width: 165px;
+    min-width: 190px;
     padding: 0.35rem;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -197,6 +197,7 @@ body {
     color: var(--text-muted);
     text-decoration: none;
     border-radius: 6px;
+    white-space: nowrap;
 }
 
 .user-dropdown-link:hover {

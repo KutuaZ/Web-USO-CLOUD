@@ -22,33 +22,54 @@
             </div>
         </article>
 
-        <!-- Formulario solo visual con [(ngModel)] y sin validaciones -->
-        <form id="checkout-form" class="checkout-payment" (submit)="$event.preventDefault()">
+        <form id="checkout-form" class="checkout-payment" [formGroup]="checkoutForm" (ngSubmit)="confirmarSuscripcion()">
             <h2><i class="bi bi-credit-card"></i> Pago simulado</h2>
             <p>Este formulario es una demostración. No se realizará ningún cobro real.</p>
 
             <div class="mb-3">
                 <label for="card-name" class="form-label">Nombre del titular</label>
-                <input id="card-name" name="cardName" class="form-control" [(ngModel)]="nombreTitular">
+                <input id="card-name" name="cardName" class="form-control" formControlName="nombreTitular">
+                <small class="text-danger" *ngIf="checkoutForm.get('nombreTitular')?.touched && checkoutForm.get('nombreTitular')?.hasError('required')">
+                    El nombre del titular es obligatorio.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="card-number" class="form-label">Número de tarjeta</label>
-                <input id="card-number" name="cardNumber" class="form-control" inputmode="numeric" placeholder="0000 0000 0000 0000" [(ngModel)]="numeroTarjeta">
+                <input id="card-number" name="cardNumber" class="form-control" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000 0000" formControlName="numeroTarjeta">
+                <small class="text-danger" *ngIf="checkoutForm.get('numeroTarjeta')?.touched && checkoutForm.get('numeroTarjeta')?.hasError('required')">
+                    El número de tarjeta es obligatorio.
+                </small>
+                <small class="text-danger" *ngIf="checkoutForm.get('numeroTarjeta')?.touched && checkoutForm.get('numeroTarjeta')?.hasError('pattern')">
+                    Ingresa 16 dígitos.
+                </small>
             </div>
 
             <div class="row g-3">
                 <div class="col-6">
                     <label for="card-expiry" class="form-label">Vencimiento</label>
-                    <input id="card-expiry" name="cardExpiry" class="form-control" placeholder="MM/AA" [(ngModel)]="vencimiento">
+                    <input id="card-expiry" name="cardExpiry" class="form-control" placeholder="MM/AA" maxlength="5" formControlName="vencimiento">
+                    <small class="text-danger" *ngIf="checkoutForm.get('vencimiento')?.touched && checkoutForm.get('vencimiento')?.invalid">
+                        Usa el formato MM/AA.
+                    </small>
                 </div>
                 <div class="col-6">
                     <label for="card-cvv" class="form-label">CVV</label>
-                    <input id="card-cvv" name="cardCvv" class="form-control" inputmode="numeric" placeholder="123" [(ngModel)]="cvv">
+                    <input id="card-cvv" name="cardCvv" class="form-control" inputmode="numeric" maxlength="3" placeholder="123" formControlName="cvv">
+                    <small class="text-danger" *ngIf="checkoutForm.get('cvv')?.touched && checkoutForm.get('cvv')?.invalid">
+                        Ingresa 3 dígitos.
+                    </small>
                 </div>
             </div>
 
             <button type="submit" class="btn w-100 mt-4">Confirmar suscripción</button>
+            <div class="alert mt-3"
+                [class.alert-danger]="mensajeEsError"
+                [class.alert-success]="!mensajeEsError"
+                *ngIf="mensaje"
+                role="alert">
+                {{ mensaje }}
+            </div>
         </form>
     </section>
 </div>

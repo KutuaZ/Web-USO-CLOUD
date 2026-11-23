@@ -28,7 +28,12 @@
                             <i class="bi bi-person"></i> Mi perfil
                         </a>
                         <a href="#" class="user-dropdown-link">
-                            <i class="bi bi-ticket-detailed"></i> Tickets
+                            <i class="bi bi-ticket-detailed"></i>
+                            {{ rolUsuario === 'cliente' ? 'Tickets' : 'Panel de tickets' }}
+                        </a>
+                        <a href="#" class="user-dropdown-link">
+                            <i class="bi bi-grid"></i>
+                            {{ rolUsuario === 'cliente' ? 'Panel Cloud' : 'Panel de control' }}
                         </a>
                         <button type="button" class="logout-button" (click)="cerrarSesion()">
                             <i class="bi bi-box-arrow-right"></i> Cerrar sesión
