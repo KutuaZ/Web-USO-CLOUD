@@ -17,32 +17,63 @@
 
     <section class="recovery-form">
         <!-- Paso 1: Verificar correo -->
-        <form id="recovery-email-form" *ngIf="pasoActual === 1" (submit)="$event.preventDefault(); irAPaso(2)">
+        <form id="recovery-email-form" *ngIf="pasoActual === 1" [formGroup]="correoForm" (ngSubmit)="enviarCodigo()">
             <h2>1. Verificar correo</h2>
             <div class="mb-3">
                 <label for="recovery-email" class="form-label">Correo electrónico</label>
-                <input type="email" class="form-control" id="recovery-email" name="recoveryEmail" [(ngModel)]="correo">
+                <input type="email" class="form-control" id="recovery-email" name="recoveryEmail" formControlName="correo">
+                <small class="text-danger" *ngIf="correoForm.get('correo')?.touched && correoForm.get('correo')?.hasError('required')">
+                    El correo electrónico es obligatorio.
+                </small>
+                <small class="text-danger" *ngIf="correoForm.get('correo')?.touched && correoForm.get('correo')?.hasError('email')">
+                    Ingresa un correo electrónico válido.
+                </small>
             </div>
             <button type="submit" class="btn">Enviar código</button>
         </form>
 
         <!-- Paso 2: Código de verificación -->
-        <form id="recovery-code-form" *ngIf="pasoActual === 2" (submit)="$event.preventDefault(); irAPaso(3)">
+        <form id="recovery-code-form" *ngIf="pasoActual === 2" [formGroup]="codigoForm" (ngSubmit)="verificarCodigo()">
             <h2>2. Código de verificación</h2>
             <p class="recovery-help">Ingresa cualquier código de 6 dígitos. En esta simulación vencerá en 2 minutos.</p>
             <div class="otp" data-bs-otp data-bs-groups="[3,3]">
-                <input type="text" class="otp-input" id="recovery-code" name="recoveryCode" aria-label="Verification code" [(ngModel)]="codigo">
+                <ng-container *ngFor="let i of [0,1,2,3,4,5]">
+                    <input
+                        type="text"
+                        class="otp-digit"
+                        [id]="'otp-' + i"
+                        [attr.aria-label]="'Dígito ' + (i + 1) + ' del código'"
+                        maxlength="1"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        (keydown)="manejarTecla($event, i)"
+                        (paste)="pegarCodigo($event)">
+                    <span *ngIf="i === 2" class="otp-separator" aria-hidden="true">·</span>
+                </ng-container>
             </div>
-            <p id="recovery-timer" class="recovery-timer"></p>
-            <button type="submit" class="btn">Verificar código</button>
+            <input type="hidden" formControlName="codigo">
+            <p id="recovery-timer" class="recovery-timer">{{ tiempoRestante }}</p>
+            <button type="button" class="btn" (click)="verificarCodigo()">Verificar código</button>
         </form>
 
         <!-- Paso 3: Nueva contraseña -->
-        <form id="recovery-password-form" *ngIf="pasoActual === 3" (submit)="$event.preventDefault()">
+        <form id="recovery-password-form" *ngIf="pasoActual === 3" [formGroup]="passwordForm" (ngSubmit)="cambiarPassword()">
             <h2>3. Nueva contraseña</h2>
             <div class="mb-3">
                 <label for="recovery-password" class="form-label">Nueva contraseña</label>
-                <input type="password" class="form-control" id="recovery-password" name="recoveryPassword" [(ngModel)]="nuevaPassword">
+                <input type="password" class="form-control" id="recovery-password" name="recoveryPassword" formControlName="nuevaPassword">
+                <small class="text-danger" *ngIf="passwordForm.get('nuevaPassword')?.touched && passwordForm.get('nuevaPassword')?.hasError('required')">
+                    La contraseña es obligatoria.
+                </small>
+                <small class="text-danger" *ngIf="passwordForm.get('nuevaPassword')?.touched && passwordForm.get('nuevaPassword')?.hasError('minlength')">
+                    La contraseña debe tener al menos 6 caracteres.
+                </small>
+                <small class="text-danger" *ngIf="passwordForm.get('nuevaPassword')?.touched && passwordForm.get('nuevaPassword')?.hasError('maxlength')">
+                    La contraseña debe tener como máximo 18 caracteres.
+                </small>
+                <small class="text-danger" *ngIf="passwordForm.get('nuevaPassword')?.touched && passwordForm.get('nuevaPassword')?.hasError('passwordFormat')">
+                    Debe incluir al menos una mayúscula y un número.
+                </small>
                 <div class="password-strength" *ngIf="mostrarFuerzaPassword" aria-live="polite">
                     <div class="password-strength-label">Seguridad: <span></span></div>
                     <div class="strength">
@@ -55,9 +86,23 @@
             </div>
             <div class="mb-3">
                 <label for="recovery-confirm-password" class="form-label">Repetir contraseña</label>
-                <input type="password" class="form-control" id="recovery-confirm-password" name="recoveryConfirmPassword" [(ngModel)]="confirmarPassword">
+                <input type="password" class="form-control" id="recovery-confirm-password" name="recoveryConfirmPassword" formControlName="confirmarPassword">
+                <small class="text-danger" *ngIf="passwordForm.get('confirmarPassword')?.touched && passwordForm.get('confirmarPassword')?.hasError('required')">
+                    Debes repetir la contraseña.
+                </small>
+                <small class="text-danger" *ngIf="passwordForm.get('confirmarPassword')?.touched && passwordForm.hasError('passwordsNoCoinciden')">
+                    Las contraseñas no coinciden.
+                </small>
             </div>
             <button type="submit" class="btn">Cambiar contraseña</button>
         </form>
+
+        <div class="alert mt-3"
+            [class.alert-danger]="mensajeEsError"
+            [class.alert-success]="!mensajeEsError"
+            *ngIf="mensaje"
+            role="alert">
+            {{ mensaje }}
+        </div>
     </section>
 </div>

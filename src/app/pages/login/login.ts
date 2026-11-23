@@ -48,7 +48,7 @@ export class Login {
     const registrados = usuariosGuardados
       ? JSON.parse(usuariosGuardados) as LoginUser[]
       : [];
-    const usuarios = [...this.demoAccounts, ...registrados];
+    const usuarios = [...registrados, ...this.demoAccounts];
 
     const usuario = usuarios.find((item) =>
       item.username.toLowerCase() === identificador ||

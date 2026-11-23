@@ -670,6 +670,44 @@ footer {
     max-width: 100%;
 }
 
+.otp-input {
+    width: 15.5rem;
+    height: 2.8rem;
+    color: var(--text-main);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.65rem;
+    text-align: center;
+}
+
+.otp-input-boxes {
+    background-image:
+        linear-gradient(var(--border-color), var(--border-color)),
+        linear-gradient(var(--border-color), var(--border-color)),
+        linear-gradient(var(--border-color), var(--border-color)),
+        linear-gradient(var(--border-color), var(--border-color)),
+        linear-gradient(var(--border-color), var(--border-color)),
+        linear-gradient(var(--border-color), var(--border-color));
+    background-repeat: no-repeat;
+    background-size: 2.1rem 2.8rem;
+    background-position:
+        0.7rem 0,
+        3rem 0,
+        5.3rem 0,
+        7.6rem 0,
+        9.9rem 0,
+        12.2rem 0;
+}
+
+.otp-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+}
+
 .otp-digit {
     width: 2.5rem;
     height: 2.8rem;
