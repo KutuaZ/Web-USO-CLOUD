@@ -11,9 +11,19 @@ import { Router, RouterLink } from '@angular/router';
 export class Navbar {
   menuServiciosAbierto = false;
   menuUsuarioAbierto = false;
+  usuarioIniciado = '';
+  rolUsuario = '';
 
   constructor(private router: Router) {
+    this.actualizarSesion();
+    window.addEventListener('usoCloudSessionChanged', this.actualizarSesion);
+    window.addEventListener('storage', this.actualizarSesion);
   }
+
+  actualizarSesion = () => {
+    this.usuarioIniciado = localStorage.getItem('usoCloudUsername') || '';
+    this.rolUsuario = localStorage.getItem('usoCloudRole') || 'cliente';
+  };
 
   navegarInicio(event: Event) {
     event.preventDefault();
@@ -40,4 +50,16 @@ export class Navbar {
     this.menuServiciosAbierto = false;
   }
 
+  alternarMenuUsuario(event: Event) {
+    event.preventDefault();
+    this.alternarUsuario();
+  }
+
+  cerrarSesion() {
+    localStorage.removeItem('usoCloudUsername');
+    localStorage.removeItem('usoCloudRole');
+    this.actualizarSesion();
+    this.menuUsuarioAbierto = false;
+    void this.router.navigate(['/login']);
+  }
 }

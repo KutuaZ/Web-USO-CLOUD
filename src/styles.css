@@ -128,10 +128,16 @@ body {
 .nav-links {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 1.3rem;
     list-style: none;
     margin: 0;
     padding: 0;
+}
+
+.nav-links > li {
+    display: flex;
+    align-items: center;
 }
 
 .nav-links a {
@@ -149,25 +155,33 @@ body {
     background-color: rgba(56, 189, 248, 0.1);
 }
 
+.nav-links .nav-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    line-height: 1;
+}
+
 .user-menu {
     position: relative;
 }
 
 .user-menu-arrow {
     font-size: 0.75rem;
-    margin-left: 0.25rem;
+    margin-left: 0.1rem;
 }
 
 .user-role {
     color: var(--primary-color);
     font-size: 0.8rem;
     text-transform: capitalize;
+    margin-left: 0.15rem;
 }
 
 .user-dropdown {
     display: none;
     position: absolute;
-    top: calc(100% + 0.4rem);
+    top: calc(100% + 0.6rem);
     right: 0;
     min-width: 165px;
     padding: 0.35rem;

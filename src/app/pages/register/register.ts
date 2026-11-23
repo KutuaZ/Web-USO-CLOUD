@@ -44,6 +44,7 @@ interface RegisteredUser {
   direccion: string;
   email: string;
   password: string;
+  role?: 'cliente' | 'soporte' | 'admin';
 }
 
 @Component({
@@ -70,7 +71,13 @@ export class Register implements AfterViewInit, OnDestroy {
           '',
           [Validators.required, validarEdad]
         ],
-        telefono: ['', Validators.required],
+        telefono: [
+          '',
+          [
+            Validators.required,
+            Validators.pattern(/^(\+56)?9\d{8}$/)
+          ]
+        ],
         direccion: [''],
         email: ['', [Validators.required, Validators.email]],
         password: [
@@ -166,6 +173,9 @@ export class Register implements AfterViewInit, OnDestroy {
 
     usuarios.push(usuario);
     localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    localStorage.setItem('usoCloudUsername', usuario.username);
+    localStorage.setItem('usoCloudRole', 'cliente');
+    window.dispatchEvent(new Event('usoCloudSessionChanged'));
 
     this.registerForm.reset();
     this.mensaje = 'Usuario registrado correctamente.';

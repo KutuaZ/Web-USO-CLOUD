@@ -43,6 +43,9 @@
                 <small class="text-danger" *ngIf="registerForm.get('telefono')?.touched && registerForm.get('telefono')?.hasError('required')">
                     El número de teléfono es obligatorio.
                 </small>
+                <small class="text-danger" *ngIf="registerForm.get('telefono')?.touched && registerForm.get('telefono')?.hasError('pattern')">
+                    Ingresa un formato de teléfono válido.
+                </small>
             </div>
 
             <div class="mb-3">

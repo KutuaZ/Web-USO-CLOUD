@@ -6,17 +6,29 @@
 
         <!-- Formulario de inicio de sesión -->
         <section class="login-form">
-            <form id="login-form" (submit)="$event.preventDefault()">
+            <form id="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
                 <div class="mb-3">
                     <label for="username" class="form-label">Nombre de Usuario o correo</label>
-                    <input type="text" class="form-control" id="username" name="username" [(ngModel)]="username">
+                    <input type="text" class="form-control" id="username" name="username" formControlName="username">
+                    <small class="text-danger" *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.hasError('required')">
+                        El usuario o correo es obligatorio.
+                    </small>
                 </div>
                 <div class="mb-3">
                     <label for="password" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="password" name="password" [(ngModel)]="password">
+                    <input type="password" class="form-control" id="password" name="password" formControlName="password">
+                    <small class="text-danger" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
+                        La contraseña es obligatoria.
+                    </small>
                 </div>
                 <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
-                <div id="login-message" class="d-none mt-3" role="alert"></div>
+                <div class="alert mt-3"
+                    [class.alert-danger]="mensajeEsError"
+                    [class.alert-success]="!mensajeEsError"
+                    *ngIf="mensaje"
+                    role="alert">
+                    {{ mensaje }}
+                </div>
                 <div class="demo-accounts mt-4">
                     <strong>Accesos opcionales para la demostración</strong>
                     <small>Cliente: cliente&#64;usocloud.demo / Cliente123!</small>

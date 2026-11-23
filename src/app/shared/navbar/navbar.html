@@ -13,11 +13,27 @@
                 <li><a href="/categoria/bases-datos" (click)="navegarCategoria($event, 'bases-datos')">Bases de Datos</a></li>
                 <li><a href="/categoria/contenedores" (click)="navegarCategoria($event, 'contenedores')">Contenedores</a></li>
                 <li><a href="/categoria/aiops" (click)="navegarCategoria($event, 'aiops')">Ciberseguridad & AIOps</a></li>
-                <li>
-                    <a href="/login" class="nav-login" (click)="navegarLogin($event)">
-                        <i class="bi bi-person-circle"></i> 
+                <li [class.user-menu]="usuarioIniciado">
+                    <a *ngIf="!usuarioIniciado" href="/login" class="nav-login" (click)="navegarLogin($event)">
+                        <i class="bi bi-person-circle"></i>
                         Iniciar Sesión
                     </a>
+                    <a *ngIf="usuarioIniciado" href="#" class="nav-login" (click)="alternarMenuUsuario($event)" [attr.aria-expanded]="menuUsuarioAbierto">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="user-name">{{ usuarioIniciado }} <span class="user-role">({{ rolUsuario }})</span></span>
+                        <i class="bi bi-chevron-down user-menu-arrow"></i>
+                    </a>
+                    <div class="user-dropdown" [class.show]="menuUsuarioAbierto">
+                        <a routerLink="/perfil" class="user-dropdown-link">
+                            <i class="bi bi-person"></i> Mi perfil
+                        </a>
+                        <a href="#" class="user-dropdown-link">
+                            <i class="bi bi-ticket-detailed"></i> Tickets
+                        </a>
+                        <button type="button" class="logout-button" (click)="cerrarSesion()">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                        </button>
+                    </div>
                 </li>
             </ul>
         </nav>
