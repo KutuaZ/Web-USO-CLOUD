@@ -587,9 +587,12 @@ footer {
     top: 50%;
     left: 0.85rem;
     z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--text-muted);
     transform: translateY(-50%);
-    pointer-events: none;
+    cursor: pointer;
 }
 
 .date-input-wrapper.is-invalid + .invalid-feedback {

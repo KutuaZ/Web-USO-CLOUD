@@ -6,43 +6,76 @@
 
     <!-- Formulario de registro (solo visual, sin validaciones ni JS) -->
     <section class="register-form">
-        <form id="register-form" (submit)="$event.preventDefault()">
+        <form id="register-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
             <div class="mb-3">
                 <label for="username" class="form-label">Nombre de Usuario</label>
-                <input type="text" class="form-control" id="username" name="username" placeholder="ej: miguel.devCloud" autocomplete="username" [(ngModel)]="username">
+                <input type="text" class="form-control" id="username" name="username" placeholder="ej: miguel.devCloud" autocomplete="username" formControlName="username">
+                <small class="text-danger" *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
+                    El nombre de usuario es obligatorio.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="name" class="form-label">Nombre Completo</label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="ej: Miguel Angel Sepulveda Alvarez" [(ngModel)]="nombreCompleto">
+                <input type="text" class="form-control" id="name" name="name" placeholder="ej: Miguel Angel Sepulveda Alvarez" formControlName="nombreCompleto">
+                <small class="text-danger" *ngIf="registerForm.get('nombreCompleto')?.touched && registerForm.get('nombreCompleto')?.hasError('required')">
+                    El nombre completo es obligatorio.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="fecha_nacimiento" class="form-label">Fecha de Nacimiento</label>
                 <div class="date-input-wrapper">
-                    <i class="bi bi-calendar-week date-input-icon" aria-hidden="true"></i>
-                    <input type="text" class="form-control date-input" id="fecha_nacimiento" name="fecha_nacimiento" autocomplete="bday" placeholder="Selecciona tu fecha" [(ngModel)]="fechaNacimiento">
+                    <button type="button" class="date-input-icon" aria-label="Abrir calendario" (click)="abrirCalendario()">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                    </button>
+                    <input #fechaNacimiento type="text" class="form-control date-input" id="fecha_nacimiento" name="fecha_nacimiento"
+                        autocomplete="bday" placeholder="Selecciona tu fecha" formControlName="fechaNacimiento" readonly>
                 </div>
+                <small class="text-danger" *ngIf="registerForm.get('fechaNacimiento')?.touched && registerForm.get('fechaNacimiento')?.hasError('edadMinima')">
+                    Debes tener al menos 13 años.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="telefono" class="form-label">Número de teléfono</label>
-                <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="ej: +56 9 1234 5678" inputmode="tel" [(ngModel)]="telefono">
+                <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="ej: +56 9 1234 5678" inputmode="tel" formControlName="telefono">
+                <small class="text-danger" *ngIf="registerForm.get('telefono')?.touched && registerForm.get('telefono')?.hasError('required')">
+                    El número de teléfono es obligatorio.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="direccion" class="form-label">Dirección (Opcional)</label>
-                <input type="text" class="form-control" id="direccion" name="direccion" placeholder="ej: Calle Falsa 123, Ciudad, País" [(ngModel)]="direccion">
+                <input type="text" class="form-control" id="direccion" name="direccion" placeholder="ej: Calle Falsa 123, Ciudad, País" formControlName="direccion">
             </div>
 
             <div class="mb-3">
                 <label for="email" class="form-label">Correo Electrónico</label>
-                <input type="email" class="form-control" id="email" name="email" placeholder="ej: miguel&#64;example.com" [(ngModel)]="email">
+                <input type="email" class="form-control" id="email" name="email" placeholder="ej: miguel&#64;example.com" formControlName="email">
+                <small class="text-danger" *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')">
+                    El correo electrónico es obligatorio.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.hasError('email')">
+                    Ingresa un correo electrónico válido.
+                </small>
             </div>
 
             <div class="mb-3">
                 <label for="password" class="form-label">Contraseña</label>
-                <input type="password" class="form-control" id="password" name="password" [(ngModel)]="password">
+                <input type="password" class="form-control" id="password" name="password" formControlName="password">
+                <small class="text-danger" *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')">
+                    La contraseña es obligatoria.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('minlength')">
+                    La contraseña debe tener al menos 6 caracteres.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('maxlength')">
+                    La contraseña debe tener como máximo 18 caracteres.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('pattern')">
+                    Debe incluir al menos una mayúscula y un número.
+                </small>
                 <div class="password-strength" *ngIf="mostrarFuerzaPassword" aria-live="polite">
                     <div class="password-strength-label">Seguridad: <span></span></div>
                     <div class="strength">
@@ -56,12 +89,25 @@
 
             <div class="mb-3">
                 <label for="confirm-password" class="form-label">Confirmar Contraseña</label>
-                <input type="password" class="form-control" id="confirm-password" name="confirm_password" [(ngModel)]="confirmPassword">
+                <input type="password" class="form-control" id="confirm-password" name="confirm_password" formControlName="confirmPassword">
+                <small class="text-danger" *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.hasError('required')">
+                    Debes confirmar la contraseña.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.hasError('passwordsNoCoinciden')">
+                    Las contraseñas no coinciden.
+                </small>
+            </div>
+
+            <div class="alert mt-3"
+                [class.alert-danger]="mensajeEsError"
+                [class.alert-success]="!mensajeEsError"
+                *ngIf="mensaje">
+                {{ mensaje }}
             </div>
 
             <div class="botones">
                 <button type="submit" class="btn btn-primary">Registrar Cuenta</button>
-                <button type="reset" class="btn btn-secondary">Limpiar Formulario</button>
+                <button type="button" class="btn btn-secondary" (click)="limpiarFormulario()">Limpiar Formulario</button>
             </div>
 
             <div class="mt-3">
