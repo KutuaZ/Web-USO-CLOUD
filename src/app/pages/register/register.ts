@@ -5,54 +5,16 @@ import {
   AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators
 } from '@angular/forms';
 import flatpickr from 'flatpickr';
 import { Spanish } from 'flatpickr/dist/l10n/es';
 import type { Instance } from 'flatpickr/dist/types/instance';
-
-function validarEdad(control: AbstractControl): ValidationErrors | null {
-  if (!control.value) {
-    return null; // No hay valor, no se realiza la validación
-  }
-
-  const fecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(control.value);
-  if (!fecha) {
-    return { edadMinima: true };
-  }
-
-  const anioNacimiento = Number(fecha[1]);
-  const mesNacimiento = Number(fecha[2]);
-  const diaNacimiento = Number(fecha[3]);
-  const diasDelMes = new Date(Date.UTC(anioNacimiento, mesNacimiento, 0)).getUTCDate();
-
-  if (
-    anioNacimiento < 1 ||
-    mesNacimiento < 1 ||
-    mesNacimiento > 12 ||
-    diaNacimiento < 1 ||
-    diaNacimiento > diasDelMes
-  ) {
-    return { edadMinima: true };
-  }
-
-  const hoy = new Date();
-
-  let edad = hoy.getFullYear() - anioNacimiento;
-  const cumpleanosPendiente =
-    hoy.getMonth() + 1 < mesNacimiento ||
-    (
-hoy.getMonth() + 1 === mesNacimiento &&
-hoy.getDate() < diaNacimiento
-    );
-
-  if (cumpleanosPendiente) {
-    edad--;
-  }
-
-  return edad >= 13 ? null : { edadMinima: true };
-}
+import {
+  PASSWORD_PATTERN,
+  PHONE_PATTERN,
+  validarEdad
+} from '../../shared/validators/account.validators';
 
 interface RegisteredUser {
   username: string;
@@ -93,7 +55,7 @@ export class Register implements AfterViewInit, OnDestroy {
           '',
           [
             Validators.required,
-            Validators.pattern(/^(\+56)?9\d{8}$/)
+            Validators.pattern(PHONE_PATTERN)
           ]
         ],
         direccion: [''],
@@ -104,7 +66,7 @@ export class Register implements AfterViewInit, OnDestroy {
             Validators.required,
             Validators.minLength(6),
             Validators.maxLength(18),
-            Validators.pattern(/^(?=.*[A-Z])(?=.*\d).+$/)
+            Validators.pattern(PASSWORD_PATTERN)
           ]
         ],
         confirmPassword: ['', Validators.required]

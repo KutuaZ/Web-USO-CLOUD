@@ -12,6 +12,7 @@ import {
   DemoAccount,
   DemoAccountsService
 } from '../../shared/services/demo-accounts.service';
+import { PHONE_PATTERN } from '../../shared/validators/account.validators';
 
 interface ProfileAccount {
   username: string;
@@ -110,7 +111,7 @@ export class Perfil {
       ],
       direccion: [this.direccion],
       email: [this.email, [Validators.required, Validators.email]],
-      telefono: [this.telefono, Validators.pattern(/^(\+56)?9\d{8}$/)],
+      telefono: [this.telefono, Validators.pattern(PHONE_PATTERN)],
       passwordActual: [''],
       codigoCorreo: ['', Validators.pattern(/^\d{6}$/)],
       codigoTelefono: ['', Validators.pattern(/^\d{6}$/)]

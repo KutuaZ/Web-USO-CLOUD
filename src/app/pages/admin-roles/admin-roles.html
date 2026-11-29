@@ -1,0 +1,55 @@
+<div class="container">
+    <section class="hero">
+        <h1>Asignación de roles</h1>
+        <p>Admin puede asignar el rol de cliente, soporte o administrador a cuentas registradas.</p>
+    </section>
+
+    <p class="admin-demo-note">
+        Las cuentas demo no aparecen en este listado y se mantienen protegidas como accesos de prueba.
+    </p>
+
+    <form class="admin-roles-panel" [formGroup]="roleForm" (ngSubmit)="guardarRoles()">
+        <div class="admin-roles-header">
+            <h2>Cuentas registradas</h2>
+            <button type="submit" class="btn btn-primary">Guardar roles</button>
+        </div>
+
+        <div class="admin-roles-table-wrap" *ngIf="cuentas.length > 0; else noAccounts">
+            <table class="admin-roles-table">
+                <thead>
+                    <tr>
+                        <th>Cuenta</th>
+                        <th>Correo</th>
+                        <th>Rol asignado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let cuenta of cuentas">
+                        <td>
+                            <strong>{{ cuenta.nombreCompleto || cuenta.username }}</strong>
+                            <span class="admin-account-username">{{ cuenta.username }}</span>
+                        </td>
+                        <td>{{ cuenta.email }}</td>
+                        <td>
+                            <select class="form-control" [formControl]="roleForm.controls[cuenta.username]">
+                                <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <ng-template #noAccounts>
+            <p class="text-muted">Todavía no hay cuentas registradas para asignarles un rol.</p>
+        </ng-template>
+
+        <div class="alert mt-3"
+            [class.alert-danger]="mensajeEsError"
+            [class.alert-success]="!mensajeEsError"
+            *ngIf="mensaje"
+            role="alert">
+            {{ mensaje }}
+        </div>
+    </form>
+</div>
