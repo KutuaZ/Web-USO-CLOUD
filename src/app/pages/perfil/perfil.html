@@ -4,13 +4,188 @@
         <p>Administra tus datos y revisa los servicios asociados a tu cuenta.</p>
     </section>
 
-    <section class="profile-layout">
-        <article class="profile-card">
+    <section *ngIf="usuarioActual; else iniciarSesion" class="profile-layout">
+        <form class="profile-card profile-data" [formGroup]="profileForm" (ngSubmit)="guardarCambios()">
             <div class="profile-avatar"><i class="bi bi-person-fill"></i></div>
             <h2>{{ username }}</h2>
-            <p><i class="bi bi-envelope"></i> <span>{{ email }}</span></p>
-            <p><i class="bi bi-shield-check"></i> Rol: <span>{{ rol }}</span></p>
-        </article>
+
+            <div class="profile-field-row">
+                <span class="profile-field-label">Nombre completo</span>
+                <div class="profile-field-content">
+                    <span *ngIf="campoEnEdicion !== 'nombreCompleto'; else editarNombre">
+                        {{ nombreCompleto || 'No registrado' }}
+                    </span>
+                    <ng-template #editarNombre>
+                        <input id="profile-name" class="form-control" formControlName="nombreCompleto">
+                        <small class="text-danger" *ngIf="profileForm.controls.nombreCompleto.touched && profileForm.controls.nombreCompleto.invalid">
+                            Ingresa un nombre completo válido.
+                        </small>
+                        <p class="alert alert-warning mt-2" *ngIf="nombreCompletoModificado">
+                            El cambio se aplicará a futuras facturas de tus servicios.
+                        </p>
+                    </ng-template>
+                </div>
+                <button
+                    *ngIf="!campoEnEdicion"
+                    type="button"
+                    class="profile-edit-button"
+                    aria-label="Editar nombre completo"
+                    title="Editar nombre completo"
+                    (click)="editarCampo('nombreCompleto')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </div>
+
+            <div class="profile-field-row">
+                <span class="profile-field-label">Correo electrónico</span>
+                <div class="profile-field-content">
+                    <span *ngIf="campoEnEdicion !== 'email'; else editarCorreo">{{ email }}</span>
+                    <ng-template #editarCorreo>
+                        <input
+                            id="profile-email"
+                            type="email"
+                            class="form-control"
+                            formControlName="email"
+                            (input)="invalidarCodigoCorreo()">
+                        <small class="text-danger" *ngIf="profileForm.controls.email.touched && profileForm.controls.email.invalid">
+                            Ingresa un correo electrónico válido.
+                        </small>
+                        <div class="profile-verification" *ngIf="emailModificado">
+                            <label for="profile-current-password" class="form-label">Contraseña actual</label>
+                            <input
+                                id="profile-current-password"
+                                type="password"
+                                class="form-control"
+                                autocomplete="current-password"
+                                formControlName="passwordActual">
+                            <button type="button" class="btn btn-secondary mt-2" (click)="solicitarCodigoCorreo()">
+                                Enviar código
+                            </button>
+                            <div *ngIf="codigoCorreoGenerado" class="mt-2">
+                                <p class="text-muted">
+                                    Código simulado (vence en 2 minutos):
+                                    <strong>{{ codigoCorreoGenerado }}</strong>
+                                </p>
+                                <label for="profile-email-code" class="form-label">Confirmar correo</label>
+                                <input
+                                    id="profile-email-code"
+                                    class="form-control"
+                                    inputmode="numeric"
+                                    maxlength="6"
+                                    formControlName="codigoCorreo">
+                            </div>
+                        </div>
+                    </ng-template>
+                </div>
+                <button
+                    *ngIf="!campoEnEdicion"
+                    type="button"
+                    class="profile-edit-button"
+                    aria-label="Editar correo electrónico"
+                    title="Editar correo electrónico"
+                    (click)="editarCampo('email')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </div>
+
+            <div class="profile-field-row">
+                <span class="profile-field-label">Teléfono</span>
+                <div class="profile-field-content">
+                    <span *ngIf="campoEnEdicion !== 'telefono'; else editarTelefono">
+                        {{ telefono || 'No registrado' }}
+                    </span>
+                    <ng-template #editarTelefono>
+                        <input
+                            id="profile-phone"
+                            type="tel"
+                            class="form-control"
+                            inputmode="tel"
+                            formControlName="telefono"
+                            (input)="invalidarCodigoTelefono()">
+                        <small class="text-danger" *ngIf="profileForm.controls.telefono.touched && profileForm.controls.telefono.invalid">
+                            Ingresa un teléfono válido (ejemplo: +56912345678).
+                        </small>
+                        <div class="profile-verification" *ngIf="telefonoModificado">
+                            <button type="button" class="btn btn-secondary mt-2" (click)="solicitarCodigoTelefono()">
+                                Enviar código SMS
+                            </button>
+                            <div *ngIf="codigoTelefonoGenerado" class="mt-2">
+                                <p class="text-muted">
+                                    Código SMS simulado (vence en 2 minutos):
+                                    <strong>{{ codigoTelefonoGenerado }}</strong>
+                                </p>
+                                <label for="profile-phone-code" class="form-label">Confirmar teléfono</label>
+                                <input
+                                    id="profile-phone-code"
+                                    class="form-control"
+                                    inputmode="numeric"
+                                    maxlength="6"
+                                    formControlName="codigoTelefono">
+                            </div>
+                        </div>
+                    </ng-template>
+                </div>
+                <button
+                    *ngIf="!campoEnEdicion"
+                    type="button"
+                    class="profile-edit-button"
+                    aria-label="Editar teléfono"
+                    title="Editar teléfono"
+                    (click)="editarCampo('telefono')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </div>
+
+            <div class="profile-field-row">
+                <span class="profile-field-label">Dirección</span>
+                <div class="profile-field-content">
+                    <span *ngIf="campoEnEdicion !== 'direccion'; else editarDireccion">
+                        {{ direccion || 'No registrada' }}
+                    </span>
+                    <ng-template #editarDireccion>
+                        <input id="profile-address" class="form-control" formControlName="direccion">
+                    </ng-template>
+                </div>
+                <button
+                    *ngIf="!campoEnEdicion"
+                    type="button"
+                    class="profile-edit-button"
+                    aria-label="Editar dirección"
+                    title="Editar dirección"
+                    (click)="editarCampo('direccion')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </div>
+
+            <div class="profile-field-row">
+                <span class="profile-field-label">Nombre de usuario</span>
+                <span class="profile-field-content">{{ username }}</span>
+                <span class="profile-field-spacer" aria-hidden="true"></span>
+            </div>
+            <div class="profile-field-row">
+                <span class="profile-field-label">Fecha de nacimiento</span>
+                <span class="profile-field-content">{{ fechaNacimiento || 'No registrada' }}</span>
+                <span class="profile-field-spacer" aria-hidden="true"></span>
+            </div>
+            <div class="profile-field-row">
+                <span class="profile-field-label">Rol</span>
+                <span class="profile-field-content">{{ rol }}</span>
+                <span class="profile-field-spacer" aria-hidden="true"></span>
+            </div>
+
+            <div class="alert mt-3"
+                [class.alert-danger]="mensajeEsError"
+                [class.alert-success]="!mensajeEsError"
+                *ngIf="mensaje"
+                role="alert">
+                {{ mensaje }}
+            </div>
+
+            <div class="profile-edit-actions" *ngIf="campoEnEdicion">
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                <button type="button" class="btn btn-secondary" (click)="cancelarEdicion()">Cancelar</button>
+            </div>
+        </form>
 
         <article class="profile-subscription">
             <h2>Servicios contratados</h2>
@@ -30,4 +205,11 @@
             </div>
         </article>
     </section>
+
+    <ng-template #iniciarSesion>
+        <section class="profile-card">
+            <p>Inicia sesión para consultar y modificar tu perfil.</p>
+            <a routerLink="/login" class="btn">Iniciar sesión</a>
+        </section>
+    </ng-template>
 </div>

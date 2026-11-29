@@ -1,0 +1,90 @@
+.profile-data h2 {
+    margin-bottom: 1rem;
+}
+
+.profile-field-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.4fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-field-label {
+    padding-top: 0.45rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.profile-field-content {
+    min-width: 0;
+    padding-top: 0.45rem;
+    padding-left: 1rem;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
+.profile-field-content > span {
+    display: block;
+}
+
+.profile-edit-button {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--primary-color);
+    background: transparent;
+    cursor: pointer;
+}
+
+.profile-field-spacer {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.profile-edit-button:hover {
+    background-color: rgba(56, 189, 248, 0.1);
+}
+
+.profile-verification {
+    margin-top: 0.75rem;
+}
+
+.profile-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .profile-field-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.5rem;
+    }
+
+    .profile-field-label {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 0;
+    }
+
+    .profile-field-content {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .profile-edit-button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    .profile-field-spacer {
+        display: none;
+    }
+}

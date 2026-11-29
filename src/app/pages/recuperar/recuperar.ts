@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
+import { DemoAccountsService } from '../../shared/services/demo-accounts.service';
 
 interface RecoveryUser {
   username: string;
@@ -67,7 +68,8 @@ export class Recuperar implements OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private changeDetector: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private demoAccounts: DemoAccountsService
   ) {
     this.correoForm = this.formBuilder.nonNullable.group({
       correo: ['', [Validators.required, Validators.email]]
@@ -105,13 +107,8 @@ export class Recuperar implements OnDestroy {
     }
 
     const correo = this.correoForm.controls.correo.value.trim().toLowerCase();
-    const demoAccounts: RecoveryUser[] = [
-      { username: 'cliente', email: 'cliente@usocloud.demo', password: 'Cliente123!', role: 'cliente' },
-      { username: 'soporte', email: 'soporte@usocloud.demo', password: 'Soporte123!', role: 'soporte' },
-      { username: 'admin', email: 'admin@usocloud.demo', password: 'Admin123!', role: 'admin' }
-    ];
     const registrados = JSON.parse(localStorage.getItem('usuarios') || '[]') as RecoveryUser[];
-    const cuentas = [...demoAccounts, ...registrados];
+    const cuentas = [...this.demoAccounts.getAccounts(), ...registrados];
 
     this.cuentaRecuperacion = cuentas.find((cuenta) =>
       cuenta.email.toLowerCase() === correo

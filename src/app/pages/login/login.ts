@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { DemoAccountsService } from '../../shared/services/demo-accounts.service';
 
 interface LoginUser {
   username: string;
@@ -21,13 +22,11 @@ export class Login {
   mensaje = '';
   mensajeEsError = false;
 
-  private readonly demoAccounts: LoginUser[] = [
-    { username: 'cliente', email: 'cliente@usocloud.demo', password: 'Cliente123!', role: 'cliente' },
-    { username: 'soporte', email: 'soporte@usocloud.demo', password: 'Soporte123!', role: 'soporte' },
-    { username: 'admin', email: 'admin@usocloud.demo', password: 'Admin123!', role: 'admin' }
-  ];
-
-  constructor(private formBuilder: FormBuilder, private router: Router) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private router: Router,
+    private demoAccounts: DemoAccountsService
+  ) {
     this.loginForm = this.formBuilder.nonNullable.group({
       username: ['', Validators.required],
       password: ['', Validators.required]
@@ -48,7 +47,7 @@ export class Login {
     const registrados = usuariosGuardados
       ? JSON.parse(usuariosGuardados) as LoginUser[]
       : [];
-    const usuarios = [...registrados, ...this.demoAccounts];
+    const usuarios = [...registrados, ...this.demoAccounts.getAccounts()];
 
     const usuario = usuarios.find((item) =>
       item.username.toLowerCase() === identificador ||
