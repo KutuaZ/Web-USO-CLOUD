@@ -54,6 +54,7 @@ export class Recuperar implements OnDestroy {
   mensaje = '';
   mensajeEsError = false;
   tiempoRestante = '';
+  codigoExpirado = false;
 
   // Controla qué paso del formulario se ve en pantalla (1, 2 o 3)
   pasoActual = 1;
@@ -123,6 +124,9 @@ export class Recuperar implements OnDestroy {
     }
 
     this.codigoVenceEn = Date.now() + 120000;
+    this.codigoExpirado = false;
+    this.codigoForm.reset();
+    this.digitInputs = ['', '', '', '', '', ''];
     this.mensaje = 'Código enviado. Esta simulación acepta cualquier código de 6 dígitos.';
     this.mensajeEsError = false;
     this.iniciarTemporizador();
@@ -205,10 +209,18 @@ export class Recuperar implements OnDestroy {
   verificarCodigo(): void {
     this.sincronizarCodigo();
     const codigoCompleto = this.codigoForm.controls.codigo.value;
-    const codigoValido = /^\d{6}$/.test(codigoCompleto);
 
     this.codigoForm.controls.codigo.setValue(codigoCompleto);
 
+    if (!this.codigoVenceEn || Date.now() >= this.codigoVenceEn) {
+      this.codigoExpirado = true;
+      this.mensaje = 'El código ha vencido. Solicita uno nuevo para continuar.';
+      this.mensajeEsError = true;
+      this.changeDetector.markForCheck();
+      return;
+    }
+
+    const codigoValido = /^\d{6}$/.test(codigoCompleto);
     if (!codigoValido) {
       this.codigoForm.markAllAsTouched();
       this.mensaje = 'El código debe tener 6 dígitos.';
@@ -222,6 +234,18 @@ export class Recuperar implements OnDestroy {
     this.mensajeEsError = false;
     this.irAPaso(3);
     this.changeDetector.markForCheck();
+  }
+
+  solicitarNuevoCodigo(): void {
+    window.clearInterval(this.timerId);
+    this.timerId = undefined;
+    this.codigoVenceEn = 0;
+    this.codigoExpirado = false;
+    this.codigoForm.reset();
+    this.digitInputs = ['', '', '', '', '', ''];
+    this.mensaje = '';
+    this.mensajeEsError = false;
+    this.irAPaso(1);
   }
 
   cambiarPassword(): void {
@@ -271,6 +295,7 @@ export class Recuperar implements OnDestroy {
 
       if (remaining === 0) {
         window.clearInterval(this.timerId);
+        this.codigoExpirado = true;
         this.tiempoRestante = 'El código ha vencido.';
         this.changeDetector.markForCheck();
       }

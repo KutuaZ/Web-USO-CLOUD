@@ -2,6 +2,13 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common'; // Para *ngIf y *ngFor 
 import { RouterLink } from '@angular/router';
 
+interface ProfileSubscription {
+  name: string;
+  category: string;
+  price: string;
+  status: string;
+}
+
 @Component({
   selector: 'app-perfil',
   imports: [CommonModule, RouterLink],
@@ -43,22 +50,21 @@ export class Perfil {
 
     const subscriptions = JSON.parse(
       localStorage.getItem('usoCloudSubscriptions') || '{}'
-    ) as Record<string, {
-      name: string;
-      category: string;
-      price: string;
-      status: string;
-    }>;
+    ) as Record<string, ProfileSubscription | ProfileSubscription[]>;
 
-    const subscription = subscriptions[this.email] || subscriptions[this.username];
+    const storedSubscriptions =
+      subscriptions[this.email] || subscriptions[this.username];
+    const accountSubscriptions = Array.isArray(storedSubscriptions)
+      ? storedSubscriptions
+      : storedSubscriptions
+        ? [storedSubscriptions]
+        : [];
 
-    if (subscription) {
-      this.serviciosActivos = [{
-        nombre: subscription.name,
-        categoria: subscription.category,
-        precio: subscription.price,
-        estado: subscription.status
-      }];
-    }
+    this.serviciosActivos = accountSubscriptions.map((subscription) => ({
+      nombre: subscription.name,
+      categoria: subscription.category,
+      precio: subscription.price,
+      estado: subscription.status
+    }));
   }
 }

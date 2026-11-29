@@ -53,7 +53,14 @@
             </div>
             <input type="hidden" formControlName="codigo">
             <p id="recovery-timer" class="recovery-timer">{{ tiempoRestante }}</p>
-            <button type="button" class="btn" (click)="verificarCodigo()">Verificar código</button>
+            <button type="button" class="btn" (click)="verificarCodigo()" [disabled]="codigoExpirado">Verificar código</button>
+            <button
+                *ngIf="codigoExpirado"
+                type="button"
+                class="btn"
+                (click)="solicitarNuevoCodigo()">
+                Solicitar un nuevo código
+            </button>
         </form>
 
         <!-- Paso 3: Nueva contraseña -->

@@ -1,10 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 interface CloudSubscription {
@@ -18,16 +13,14 @@ interface CloudSubscription {
 
 @Component({
   selector: 'app-compra',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, RouterLink],
   templateUrl: './compra.html',
   styleUrl: './compra.css'
 })
 export class Compra implements OnInit {
   private route = inject(ActivatedRoute);
-  private formBuilder = inject(FormBuilder);
   private router = inject(Router);
 
-  checkoutForm;
   mensaje = '';
   mensajeEsError = false;
 
@@ -39,33 +32,6 @@ export class Compra implements OnInit {
   price = '$0 /mes';
 
   cuentaCliente = 'Usuario no identificado';
-
-  constructor() {
-    this.checkoutForm = this.formBuilder.nonNullable.group({
-      nombreTitular: ['', Validators.required],
-      numeroTarjeta: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^\d{16}$/)
-        ]
-      ],
-      vencimiento: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^(0[1-9]|1[0-2])\/\d{2}$/)
-        ]
-      ],
-      cvv: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^\d{3}$/)
-        ]
-      ]
-    });
-  }
 
   ngOnInit() {
     const params = this.route.snapshot.queryParamMap;
@@ -86,15 +52,7 @@ export class Compra implements OnInit {
       return;
     }
 
-    if (this.checkoutForm.invalid) {
-      this.checkoutForm.markAllAsTouched();
-      this.mensaje = 'Completa correctamente los datos de pago.';
-      this.mensajeEsError = true;
-      return;
-    }
-
     const username = localStorage.getItem('usoCloudUsername') || '';
-    const role = localStorage.getItem('usoCloudRole') || 'cliente';
     const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]') as {
       username: string;
       email: string;
@@ -106,16 +64,24 @@ export class Compra implements OnInit {
 
     const subscriptions = JSON.parse(
       localStorage.getItem('usoCloudSubscriptions') || '{}'
-    ) as Record<string, CloudSubscription>;
+    ) as Record<string, CloudSubscription | CloudSubscription[]>;
 
-    subscriptions[accountKey] = {
+    const existingSubscriptions = subscriptions[accountKey];
+    const accountSubscriptions = Array.isArray(existingSubscriptions)
+      ? existingSubscriptions
+      : existingSubscriptions
+        ? [existingSubscriptions]
+        : [];
+
+    accountSubscriptions.push({
       name: this.plan,
       price: this.price,
       category: this.category,
       description: this.description || 'Servicio de infraestructura cloud.',
       startedAt: new Date().toLocaleDateString('es-CL'),
       status: 'Activa'
-    };
+    });
+    subscriptions[accountKey] = accountSubscriptions;
 
     localStorage.setItem('usoCloudSubscriptions', JSON.stringify(subscriptions));
     this.mensaje = '¡Pago simulado exitoso! Recibirás más información en tu correo.';
