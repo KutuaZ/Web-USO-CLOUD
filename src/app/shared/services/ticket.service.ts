@@ -3,6 +3,9 @@ import { Injectable } from '@angular/core';
 export type TicketPriority = 'baja' | 'media' | 'alta';
 export type TicketStatus = 'abierto' | 'respondido' | 'resuelto' | 'cerrado';
 
+/** Máximo número de palabras permitidas en descripción y respuesta */
+export const MAX_TICKET_WORDS = 300;
+
 export interface Ticket {
   id: string;
   cliente: string;
@@ -28,6 +31,17 @@ const initialTickets: Ticket[] = [];
 
 @Injectable({ providedIn: 'root' })
 export class TicketService {
+  private static countWords(texto: string): number {
+    return texto.trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  private static validarPalabras(texto: string, tipo: 'descripción' | 'respuesta'): void {
+    const total = TicketService.countWords(texto);
+    if (total > MAX_TICKET_WORDS) {
+      throw new Error(`${tipo} excede el máximo de ${MAX_TICKET_WORDS} palabras (tiene ${total})`);
+    }
+  }
+
   private getStored(): Ticket[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -54,6 +68,7 @@ export class TicketService {
   }
 
   createTicket(cliente: string, datos: NewTicketData): Ticket {
+    TicketService.validarPalabras(datos.descripcion, 'descripción');
     const tickets = this.getStored();
     const ticket: Ticket = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -70,6 +85,7 @@ export class TicketService {
   }
 
   respondTicket(id: string, respuesta: string, respondidoPor: string): void {
+    TicketService.validarPalabras(respuesta, 'respuesta');
     const tickets = this.getStored();
     const index = tickets.findIndex((t) => t.id === id);
     if (index === -1) {
@@ -86,6 +102,7 @@ export class TicketService {
   }
 
   editarRespuesta(id: string, respuesta: string, respondidoPor: string): void {
+    TicketService.validarPalabras(respuesta, 'respuesta');
     const tickets = this.getStored();
     const index = tickets.findIndex((t) => t.id === id);
     if (index === -1) {
