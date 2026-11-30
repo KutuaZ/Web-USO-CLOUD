@@ -1,0 +1,101 @@
+<div class="container">
+  <section class="hero">
+    <h1>Mis tickets de soporte</h1>
+    <p>Crea y consulta tus tickets. Solo tú puedes ver los que abriste.</p>
+  </section>
+
+  <section class="tickets-panel">
+    <div class="tickets-header">
+      <h2>Mis tickets</h2>
+      <button type="button" class="btn btn-primary" (click)="alternarFormulario()">
+        {{ mostrandoFormulario ? 'Cancelar' : 'Nuevo ticket' }}
+      </button>
+    </div>
+
+    <div class="ticket-list" *ngIf="tickets.length; else noTickets">
+      <article class="ticket-row" *ngFor="let ticket of tickets">
+        <div class="ticket-info">
+          <h3>{{ ticket.titulo }}</h3>
+          <span class="badge prioridad-{{ ticket.prioridad }}">{{
+            prioridadLabel(ticket.prioridad)
+          }}</span>
+          <span class="badge estado-{{ ticket.estado }}">{{
+            estadoLabel(ticket.estado)
+          }}</span>
+          <p>{{ ticket.descripcion }}</p>
+          <small class="text-muted">
+            Creado: {{ ticket.fechaCreacion | date:'shortDate' }}
+          </small>
+        </div>
+        <div class="ticket-actions">
+          <button *ngIf="ticket.estado === 'abierto'" type="button" class="btn btn-danger" (click)="cerrarTicket(ticket.id)">
+            Cerrar
+          </button>
+          <div *ngIf="ticket.estado === 'respondido'" class="respuesta">
+            <strong>Respuesta de soporte:</strong>
+            <p>{{ ticket.respuesta }}</p>
+            <small class="text-muted">
+              Respondido por {{ ticket.respondidoPor }} el
+              {{ ticket.fechaRespuesta | date:'shortDate' }}
+            </small>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #noTickets>
+      <p class="text-muted">No tienes tickets creados.</p>
+    </ng-template>
+
+    <form
+      *ngIf="mostrandoFormulario"
+      class="ticket-form"
+      [formGroup]="ticketForm"
+      (ngSubmit)="crearTicket()"
+    >
+      <h2>Nuevo ticket</h2>
+      <div class="mb-3">
+        <label for="ticket-titulo" class="form-label">Título</label>
+        <input
+          id="ticket-titulo"
+          class="form-control"
+          formControlName="titulo"
+        />
+        <small
+          class="text-danger"
+          *ngIf="ticketForm.controls.titulo.touched && ticketForm.controls.titulo.invalid"
+          >Ingresa un título.</small
+        >
+      </div>
+      <div class="mb-3">
+        <label for="ticket-descripcion" class="form-label">Descripción</label>
+        <textarea
+          id="ticket-descripcion"
+          class="form-control"
+          rows="3"
+          formControlName="descripcion"
+        ></textarea>
+        <small
+          class="text-danger"
+          *ngIf="ticketForm.controls.descripcion.touched && ticketForm.controls.descripcion.invalid"
+          >Ingresa una descripción.</small
+        >
+      </div>
+      <div class="mb-3">
+        <label for="ticket-prioridad" class="form-label">Prioridad</label>
+        <select id="ticket-prioridad" class="form-control" formControlName="prioridad">
+          <option value="baja">Baja</option>
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
+        </select>
+      </div>
+      <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">
+        {{ mensaje }}
+      </div>
+      <div class="ticket-actions">
+        <button type="submit" class="btn btn-primary">Crear ticket</button>
+        <button type="button" class="btn btn-secondary" (click)="alternarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  </section>
+</div>

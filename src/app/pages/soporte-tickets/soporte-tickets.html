@@ -1,0 +1,78 @@
+<div class="container">
+  <section class="hero">
+    <h1>Tickets de soporte</h1>
+    <p>Gestiona y responde los tickets de los clientes.</p>
+  </section>
+
+  <section class="tickets-panel">
+    <h2>Todos los tickets</h2>
+
+    <div class="ticket-list" *ngIf="tickets.length; else noTickets">
+      <article class="ticket-row" *ngFor="let ticket of tickets">
+        <div class="ticket-info">
+          <h3>{{ ticket.titulo }}</h3>
+          <span class="badge prioridad-{{ ticket.prioridad }}">{{
+            prioridadLabel(ticket.prioridad)
+          }}</span>
+          <span class="badge estado-{{ ticket.estado }}">{{
+            estadoLabel(ticket.estado)
+          }}</span>
+          <p>{{ ticket.descripcion }}</p>
+          <small class="text-muted">
+            Cliente: {{ ticket.cliente }} | Creado:
+            {{ ticket.fechaCreacion | date:'shortDate' }}
+          </small>
+        </div>
+        <div class="ticket-actions">
+          <button
+            *ngIf="ticket.estado === 'abierto'"
+            type="button"
+            class="btn btn-primary"
+            (click)="responderTicket(ticket.id)"
+          >
+            Responder
+          </button>
+
+          <div *ngIf="respondiendoId === ticket.id" class="respuesta-form">
+            <form [formGroup]="respuestaForm" (ngSubmit)="guardarRespuesta(ticket.id)">
+              <label class="form-label">Tu respuesta</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                formControlName="respuesta"
+              ></textarea>
+              <small
+                class="text-danger"
+                *ngIf="respuestaForm.controls.respuesta.touched && respuestaForm.controls.respuesta.invalid"
+                >Escribe una respuesta.</small
+              >
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+                <button type="button" class="btn btn-secondary" (click)="cancelarRespuesta()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div *ngIf="ticket.estado === 'respondido'" class="respuesta">
+            <strong>Respuesta enviada:</strong>
+            <p>{{ ticket.respuesta }}</p>
+            <small class="text-muted">
+              Por {{ ticket.respondidoPor }} el
+              {{ ticket.fechaRespuesta | date:'shortDate' }}
+            </small>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #noTickets>
+      <p class="text-muted">No hay tickets en el sistema.</p>
+    </ng-template>
+
+    <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">
+      {{ mensaje }}
+    </div>
+  </section>
+</div>
