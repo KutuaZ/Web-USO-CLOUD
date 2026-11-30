@@ -5,12 +5,11 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { TicketService, Ticket, TicketPriority } from '../../shared/services/ticket.service';
+import { TicketService, Ticket } from '../../shared/services/ticket.service';
 
 @Component({
   selector: 'app-cliente-tickets',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './cliente-tickets.html',
   styleUrl: './cliente-tickets.css',
 })
@@ -27,7 +26,6 @@ export class ClienteTickets {
   ticketForm = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.pattern(/\S/)]],
     descripcion: ['', [Validators.required, Validators.pattern(/\S/)]],
-    prioridad: ['media' as TicketPriority, Validators.required],
   });
 
   constructor() {
@@ -56,11 +54,11 @@ export class ClienteTickets {
     this.ticketService.createTicket(this.cliente, {
       titulo: datos.titulo!,
       descripcion: datos.descripcion!,
-      prioridad: datos.prioridad!,
+      prioridad: 'media',
     });
 
     this.cargarTickets();
-    this.ticketForm.reset({ prioridad: 'media' });
+    this.ticketForm.reset();
     this.mostrandoFormulario = false;
     this.mensaje = 'Ticket creado correctamente.';
     this.mensajeEsError = false;
@@ -76,19 +74,11 @@ export class ClienteTickets {
     this.mensajeEsError = false;
   }
 
-  prioridadLabel(p: TicketPriority): string {
-    const labels: Record<TicketPriority, string> = {
-      baja: 'Baja',
-      media: 'Media',
-      alta: 'Alta',
-    };
-    return labels[p];
-  }
-
   estadoLabel(e: Ticket['estado']): string {
     const labels: Record<Ticket['estado'], string> = {
       abierto: 'Abierto',
       respondido: 'Respondido',
+      resuelto: 'Resuelto',
       cerrado: 'Cerrado',
     };
     return labels[e];

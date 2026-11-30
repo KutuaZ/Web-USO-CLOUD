@@ -16,35 +16,34 @@
       <article class="ticket-row" *ngFor="let ticket of tickets">
         <div class="ticket-info">
           <h3>{{ ticket.titulo }}</h3>
-          <span class="badge prioridad-{{ ticket.prioridad }}">{{
-            prioridadLabel(ticket.prioridad)
-          }}</span>
           <span class="badge estado-{{ ticket.estado }}">{{
             estadoLabel(ticket.estado)
           }}</span>
           <p>{{ ticket.descripcion }}</p>
-          <small class="text-muted">
+          <small class="text-main">
             Creado: {{ ticket.fechaCreacion | date:'shortDate' }}
           </small>
         </div>
         <div class="ticket-actions">
           <button *ngIf="ticket.estado === 'abierto'" type="button" class="btn btn-danger" (click)="cerrarTicket(ticket.id)">
-            Cerrar
+            Cerrar ticket
           </button>
-          <div *ngIf="ticket.estado === 'respondido'" class="respuesta">
-            <strong>Respuesta de soporte:</strong>
-            <p>{{ ticket.respuesta }}</p>
-            <small class="text-muted">
-              Respondido por {{ ticket.respondidoPor }} el
-              {{ ticket.fechaRespuesta | date:'shortDate' }}
-            </small>
-          </div>
+        </div>
+
+        <!-- Respuesta del soporte en su propio contenedor destacado -->
+        <div *ngIf="ticket.respuesta" class="ticket-respuesta">
+          <strong>Respuesta de soporte:</strong>
+          <p>{{ ticket.respuesta }}</p>
+          <small class="text-main">
+            Respondido por {{ ticket.respondidoPor }} el
+            {{ ticket.fechaRespuesta | date:'shortDate' }}
+          </small>
         </div>
       </article>
     </div>
 
     <ng-template #noTickets>
-      <p class="text-muted">No tienes tickets creados.</p>
+      <p class="text-main">No tienes tickets creados.</p>
     </ng-template>
 
     <form
@@ -81,14 +80,7 @@
           >Ingresa una descripción.</small
         >
       </div>
-      <div class="mb-3">
-        <label for="ticket-prioridad" class="form-label">Prioridad</label>
-        <select id="ticket-prioridad" class="form-control" formControlName="prioridad">
-          <option value="baja">Baja</option>
-          <option value="media">Media</option>
-          <option value="alta">Alta</option>
-        </select>
-      </div>
+
       <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">
         {{ mensaje }}
       </div>

@@ -27,9 +27,13 @@
                         <a routerLink="/perfil" class="user-dropdown-link">
                             <i class="bi bi-person"></i> Mi perfil
                         </a>
-                        <a href="#" class="user-dropdown-link">
+                        <a *ngIf="rolUsuario === 'cliente'" routerLink="/cliente/tickets" class="user-dropdown-link">
                             <i class="bi bi-ticket-detailed"></i>
-                            {{ rolUsuario === 'cliente' ? 'Tickets' : 'Panel de tickets' }}
+                            Mis tickets
+                        </a>
+                        <a *ngIf="rolUsuario === 'soporte'" routerLink="/soporte/tickets" class="user-dropdown-link">
+                            <i class="bi bi-ticket-detailed"></i>
+                            Panel de tickets
                         </a>
                         <a *ngIf="rolUsuario === 'cliente'" href="#" class="user-dropdown-link">
                             <i class="bi bi-grid"></i>
@@ -38,11 +42,11 @@
                         <a *ngIf="rolUsuario === 'soporte'" routerLink="/soporte/usuarios" class="user-dropdown-link">
                             <i class="bi bi-grid"></i> Gestión de usuarios
                         </a>
-                        <a *ngIf="rolUsuario === 'soporte'" routerLink="/soporte/planes" class="user-dropdown-link">
-                            <i class="bi bi-box-seam"></i> Mantenedor de planes
-                        </a>
                         <a *ngIf="rolUsuario === 'admin'" routerLink="/admin/roles" class="user-dropdown-link">
                             <i class="bi bi-grid"></i> Gestión de cuentas
+                        </a>
+                        <a *ngIf="rolUsuario === 'admin'" routerLink="/soporte/planes" class="user-dropdown-link">
+                            <i class="bi bi-box-seam"></i> Mantenedor de planes
                         </a>
                         <a *ngIf="rolUsuario === 'admin'" href="/#carousel-editor" class="user-dropdown-link" (click)="navegarEditorCarrusel($event)">
                             <i class="bi bi-images"></i> Editar carrusel

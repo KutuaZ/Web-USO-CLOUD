@@ -18,57 +18,125 @@
             estadoLabel(ticket.estado)
           }}</span>
           <p>{{ ticket.descripcion }}</p>
-          <small class="text-muted">
+          <small class="text-main">
             Cliente: {{ ticket.cliente }} | Creado:
             {{ ticket.fechaCreacion | date:'shortDate' }}
           </small>
         </div>
         <div class="ticket-actions">
+          <!-- Botón responder si no hay respuesta -->
           <button
-            *ngIf="ticket.estado === 'abierto'"
+            *ngIf="!ticket.respuesta && respondiendoId !== ticket.id"
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary btn-block"
             (click)="responderTicket(ticket.id)"
           >
             Responder
           </button>
 
-          <div *ngIf="respondiendoId === ticket.id" class="respuesta-form">
-            <form [formGroup]="respuestaForm" (ngSubmit)="guardarRespuesta(ticket.id)">
-              <label class="form-label">Tu respuesta</label>
-              <textarea
-                class="form-control"
-                rows="3"
-                formControlName="respuesta"
-              ></textarea>
-              <small
-                class="text-danger"
-                *ngIf="respuestaForm.controls.respuesta.touched && respuestaForm.controls.respuesta.invalid"
-                >Escribe una respuesta.</small
-              >
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Enviar</button>
-                <button type="button" class="btn btn-secondary" (click)="cancelarRespuesta()">
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div *ngIf="ticket.estado === 'respondido'" class="respuesta">
+          <!-- Respuesta existente (solo lectura) -->
+          <div *ngIf="ticket.respuesta && respondiendoId !== ticket.id" class="respuesta">
             <strong>Respuesta enviada:</strong>
             <p>{{ ticket.respuesta }}</p>
-            <small class="text-muted">
+            <small class="text-main">
               Por {{ ticket.respondidoPor }} el
               {{ ticket.fechaRespuesta | date:'shortDate' }}
             </small>
+            <div class="quick-actions mt-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="responderTicket(ticket.id)">
+                <i class="bi bi-pencil"></i> Editar respuesta
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="eliminarRespuesta(ticket.id)">
+                <i class="bi bi-trash"></i> Eliminar respuesta
+              </button>
+            </div>
           </div>
+
+          <!-- Botones de edición rápida -->
+          <div class="quick-actions d-flex flex-wrap gap-2" *ngIf="respondiendoId !== ticket.id">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="editarPrioridad(ticket.id)">
+              <i class="bi bi-tag"></i> Prioridad
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="editarEstado(ticket.id)">
+              <i class="bi bi-flag"></i> Estado
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" (click)="eliminarTicket(ticket.id)">
+              <i class="bi bi-trash"></i> Eliminar ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario de respuesta como rectángulo ancho completo abajo del comentario -->
+        <div *ngIf="respondiendoId === ticket.id" class="respuesta-form-full">
+          <form [formGroup]="respuestaForm" (ngSubmit)="guardarRespuesta(ticket.id)">
+            <label class="form-label">Respuesta</label>
+            <textarea
+              class="form-control"
+              rows="6"
+              formControlName="respuesta"
+              [value]="ticket.respuesta || ''"
+            ></textarea>
+            <small
+              class="text-danger"
+              *ngIf="respuestaForm.controls.respuesta.touched && respuestaForm.controls.respuesta.invalid"
+              >Escribe una respuesta.</small
+            >
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                {{ ticket.respuesta ? 'Actualizar respuesta' : 'Enviar respuesta' }}
+              </button>
+              <button type="button" class="btn btn-secondary" (click)="cancelarRespuesta()">
+                Cancelar
+              </button>
+              <button
+                *ngIf="ticket.respuesta"
+                type="button"
+                class="btn btn-danger"
+                (click)="eliminarRespuesta(ticket.id)"
+              >
+                Eliminar respuesta
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cambiar prioridad como rectángulo abajo -->
+        <div *ngIf="editandoPrioridadId === ticket.id && !respondiendoId" class="prioridad-form-full">
+          <form [formGroup]="prioridadForm" (ngSubmit)="guardarPrioridad(ticket.id)">
+            <label class="form-label">Cambiar prioridad</label>
+            <select class="form-control" formControlName="prioridad">
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar</button>
+              <button type="button" class="btn btn-secondary" (click)="cancelarPrioridad()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cambiar estado como rectángulo abajo -->
+        <div *ngIf="editandoEstadoId === ticket.id && !respondiendoId" class="estado-form-full">
+          <form [formGroup]="estadoForm" (ngSubmit)="guardarEstado(ticket.id)">
+            <label class="form-label">Cambiar estado</label>
+            <select class="form-control" formControlName="estado">
+              <option value="abierto">Abierto</option>
+              <option value="respondido">Respondido</option>
+              <option value="resuelto">Resuelto</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar</button>
+              <button type="button" class="btn btn-secondary" (click)="cancelarEstado()">Cancelar</button>
+            </div>
+          </form>
         </div>
       </article>
     </div>
 
     <ng-template #noTickets>
-      <p class="text-muted">No hay tickets en el sistema.</p>
+      <p class="text-main">No hay tickets en el sistema.</p>
     </ng-template>
 
     <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 export type TicketPriority = 'baja' | 'media' | 'alta';
-export type TicketStatus = 'abierto' | 'respondido' | 'cerrado';
+export type TicketStatus = 'abierto' | 'respondido' | 'resuelto' | 'cerrado';
 
 export interface Ticket {
   id: string;
@@ -81,6 +81,64 @@ export class TicketService {
       respuesta: respuesta.trim(),
       fechaRespuesta: new Date().toISOString(),
       respondidoPor,
+    };
+    this.save(tickets);
+  }
+
+  editarRespuesta(id: string, respuesta: string, respondidoPor: string): void {
+    const tickets = this.getStored();
+    const index = tickets.findIndex((t) => t.id === id);
+    if (index === -1) {
+      return;
+    }
+    tickets[index] = {
+      ...tickets[index],
+      estado: 'respondido',
+      respuesta: respuesta.trim(),
+      fechaRespuesta: new Date().toISOString(),
+      respondidoPor,
+    };
+    this.save(tickets);
+  }
+
+  eliminarRespuesta(id: string): void {
+    const tickets = this.getStored();
+    const index = tickets.findIndex((t) => t.id === id);
+    if (index === -1) {
+      return;
+    }
+    tickets[index] = {
+      ...tickets[index],
+      estado: 'abierto',
+      respuesta: undefined,
+      fechaRespuesta: undefined,
+      respondidoPor: undefined,
+    };
+    this.save(tickets);
+  }
+
+  cambiarEstado(id: string, estado: TicketStatus): void {
+    const tickets = this.getStored();
+    const index = tickets.findIndex((t) => t.id === id);
+    if (index === -1) {
+      return;
+    }
+    tickets[index] = {
+      ...tickets[index],
+      estado,
+    };
+    this.save(tickets);
+  }
+
+  cambiarPrioridad(id: string, prioridad: TicketPriority): void {
+    const tickets = this.getStored();
+    const index = tickets.findIndex((t) => t.id === id);
+    if (index === -1) {
+      return;
+    }
+    tickets[index] = {
+      ...tickets[index],
+      prioridad,
     };
     this.save(tickets);
   }
