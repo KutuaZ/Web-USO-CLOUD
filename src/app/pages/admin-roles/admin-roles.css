@@ -3,46 +3,52 @@
     color: var(--text-muted);
 }
 
-.admin-roles-panel {
+.admin-account-layout {
+    display: grid;
+    grid-template-columns: minmax(18rem, 0.8fr) minmax(0, 1.2fr);
+    gap: 1.5rem;
+    align-items: start;
     margin-bottom: 3rem;
+}
+
+.admin-accounts-panel {
+    min-width: 0;
     padding: 1.5rem;
     background: linear-gradient(135deg, rgba(21, 28, 44, 0.95), rgba(30, 41, 59, 0.65));
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
 }
 
-.admin-roles-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-
-.admin-roles-header h2 {
-    margin: 0;
+.admin-accounts-panel h2 {
+    margin-bottom: 1.25rem;
     font-size: 1.25rem;
 }
 
-.admin-roles-table-wrap {
+.admin-account-actions,
+.admin-account-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.admin-accounts-table-wrap {
     overflow-x: auto;
 }
 
-.admin-roles-table {
+.admin-accounts-table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.admin-roles-table th,
-.admin-roles-table td {
+.admin-accounts-table th,
+.admin-accounts-table td {
     padding: 0.75rem;
     border-bottom: 1px solid var(--border-color);
     text-align: left;
     vertical-align: middle;
 }
 
-.admin-roles-table th {
+.admin-accounts-table th {
     color: var(--text-muted);
     font-size: 0.85rem;
 }
@@ -52,6 +58,17 @@
     font-size: 0.85rem;
 }
 
-.admin-roles-table select {
+.admin-account-role {
+    color: var(--primary-color);
+    text-transform: capitalize;
+}
+
+.admin-accounts-panel select {
     min-width: 10rem;
+}
+
+@media (max-width: 900px) {
+    .admin-account-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

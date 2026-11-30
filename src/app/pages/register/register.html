@@ -13,6 +13,9 @@
                 <small class="text-danger" *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
                     El nombre de usuario es obligatorio.
                 </small>
+                <small class="text-danger" *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('pattern')">
+                    El nombre de usuario no puede contener solo espacios.
+                </small>
             </div>
 
             <div class="mb-3">
@@ -20,6 +23,9 @@
                 <input type="text" class="form-control" id="name" name="name" placeholder="ej: Miguel Angel Sepulveda Alvarez" formControlName="nombreCompleto">
                 <small class="text-danger" *ngIf="registerForm.get('nombreCompleto')?.touched && registerForm.get('nombreCompleto')?.hasError('required')">
                     El nombre completo es obligatorio.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('nombreCompleto')?.touched && registerForm.get('nombreCompleto')?.hasError('pattern')">
+                    El nombre completo no puede contener solo espacios.
                 </small>
             </div>
 
@@ -34,6 +40,9 @@
                 </div>
                 <small class="text-danger" *ngIf="registerForm.get('fechaNacimiento')?.touched && registerForm.get('fechaNacimiento')?.hasError('edadMinima')">
                     Debes tener al menos 13 años.
+                </small>
+                <small class="text-danger" *ngIf="registerForm.get('fechaNacimiento')?.touched && registerForm.get('fechaNacimiento')?.hasError('required')">
+                    La fecha de nacimiento es obligatoria.
                 </small>
             </div>
 

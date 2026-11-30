@@ -38,8 +38,14 @@
                         <a *ngIf="rolUsuario === 'soporte'" routerLink="/soporte/usuarios" class="user-dropdown-link">
                             <i class="bi bi-grid"></i> Gestión de usuarios
                         </a>
+                        <a *ngIf="rolUsuario === 'soporte'" routerLink="/soporte/planes" class="user-dropdown-link">
+                            <i class="bi bi-box-seam"></i> Mantenedor de planes
+                        </a>
                         <a *ngIf="rolUsuario === 'admin'" routerLink="/admin/roles" class="user-dropdown-link">
-                            <i class="bi bi-grid"></i> Asignación de roles
+                            <i class="bi bi-grid"></i> Gestión de cuentas
+                        </a>
+                        <a *ngIf="rolUsuario === 'admin'" href="/#carousel-editor" class="user-dropdown-link" (click)="navegarEditorCarrusel($event)">
+                            <i class="bi bi-images"></i> Editar carrusel
                         </a>
                         <button type="button" class="logout-button" (click)="cerrarSesion()">
                             <i class="bi bi-box-arrow-right"></i> Cerrar sesión

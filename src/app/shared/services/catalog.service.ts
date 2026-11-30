@@ -12,6 +12,7 @@ export interface CategoryConfig {
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
+  private readonly storageKey = 'usoCloudCatalogCategories';
   private readonly categories: CategoryConfig[] = [
     {
       slug: 'vps',
@@ -172,10 +173,17 @@ export class CatalogService {
   ];
 
   getCategories(): CategoryConfig[] {
-    return this.categories;
+    const savedCategories = localStorage.getItem(this.storageKey);
+    return savedCategories
+      ? JSON.parse(savedCategories) as CategoryConfig[]
+      : this.categories;
   }
 
   getCategory(slug: string): CategoryConfig | undefined {
-    return this.categories.find((item) => item.slug === slug);
+    return this.getCategories().find((item) => item.slug === slug);
+  }
+
+  saveCategories(categories: CategoryConfig[]): void {
+    localStorage.setItem(this.storageKey, JSON.stringify(categories));
   }
 }

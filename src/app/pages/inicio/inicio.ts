@@ -11,15 +11,88 @@ import { RouterLink } from '@angular/router';
 export class Inicio {
   tituloHero = 'Infraestructura Cloud y Operaciones para Pymes';
 
-  // Reemplaza la clase d-none del editor del carrusel usando *ngIf
-  mostrarEditorCarrusel = false;
+  mostrarEditorCarrusel = localStorage.getItem('usoCloudRole') === 'admin';
+  mensajeCarrusel = '';
+  private readonly carouselStorageKey = 'usoCloudCarouselImages';
 
-  // Diapositivas del carrusel Bootstrap
   slides = [
     { imagen: 'img/carousel1.jpg', alt: 'Infraestructura cloud' },
     { imagen: 'img/carousel2.jpg', alt: 'Servicios de bases de datos cloud' },
     { imagen: 'img/carousel3.jpg', alt: 'Contenedores y Kubernetes' }
   ];
+
+  constructor() {
+    const savedSlides = localStorage.getItem(this.carouselStorageKey);
+    if (savedSlides) {
+      this.slides = JSON.parse(savedSlides) as typeof this.slides;
+    }
+  }
+
+  seleccionarImagenCarrusel(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+      this.mensajeCarrusel = 'Selecciona una imagen válida de hasta 10 MB.';
+      return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const maximumSize = 1600;
+      const scale = Math.min(1, maximumSize / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+
+      if (!context) {
+        URL.revokeObjectURL(imageUrl);
+        this.mensajeCarrusel = 'No se pudo procesar la imagen seleccionada.';
+        return;
+      }
+
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(imageUrl);
+
+      const updatedSlides = this.slides.map((slide, slideIndex) =>
+        slideIndex === index
+          ? { ...slide, imagen: canvas.toDataURL('image/jpeg', 0.82) }
+          : slide
+      );
+
+      try {
+        localStorage.setItem(this.carouselStorageKey, JSON.stringify(updatedSlides));
+        this.slides = updatedSlides;
+        this.mensajeCarrusel = 'Imagen del carrusel actualizada.';
+      } catch {
+        this.mensajeCarrusel = 'No hay espacio disponible para guardar la imagen en este navegador.';
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(imageUrl);
+      this.mensajeCarrusel = 'No se pudo abrir la imagen seleccionada.';
+    };
+    image.src = imageUrl;
+  }
+
+  restaurarImagenesCarrusel(): void {
+    localStorage.removeItem(this.carouselStorageKey);
+    this.slides = [
+      { imagen: 'img/carousel1.jpg', alt: 'Infraestructura cloud' },
+      { imagen: 'img/carousel2.jpg', alt: 'Servicios de bases de datos cloud' },
+      { imagen: 'img/carousel3.jpg', alt: 'Contenedores y Kubernetes' }
+    ];
+    this.mensajeCarrusel = 'Se restauraron las imágenes originales.';
+  }
 
   // Las 4 categorías principales
   categorias = [

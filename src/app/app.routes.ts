@@ -7,6 +7,7 @@ import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
 import { Recuperar } from './pages/recuperar/recuperar';
 import { SoporteUsuarios } from './pages/soporte-usuarios/soporte-usuarios';
+import { SoportePlanes } from './pages/soporte-planes/soporte-planes';
 import { AdminRoles } from './pages/admin-roles/admin-roles';
 import { adminGuard } from './guards/admin.guard';
 import { supportGuard } from './guards/support.guard';
@@ -24,6 +25,7 @@ export const routes: Routes = [
     { path: 'register', component: Register },
     { path: 'recuperar', component: Recuperar },
     { path: 'soporte/usuarios', component: SoporteUsuarios, canActivate: [supportGuard] },
+    { path: 'soporte/planes', component: SoportePlanes, canActivate: [supportGuard] },
     { path: 'admin/roles', component: AdminRoles, canActivate: [adminGuard] },
     { path: '**', redirectTo: '' }
 ];

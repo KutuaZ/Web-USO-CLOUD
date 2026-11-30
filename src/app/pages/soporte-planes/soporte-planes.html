@@ -1,0 +1,117 @@
+<div class="container">
+    <section class="hero">
+        <h1>Mantenedor de planes</h1>
+        <p>Soporte puede crear, editar y eliminar los planes que se muestran en el catálogo.</p>
+    </section>
+
+    <section class="support-plans-panel">
+        <div class="mb-3">
+            <label for="plan-category" class="form-label">Categoría</label>
+            <select
+                id="plan-category"
+                class="form-control"
+                [value]="categorySlug"
+                (change)="cambiarCategoria($any($event.target).value)">
+                <option *ngFor="let categoria of categorias" [value]="categoria.slug">
+                    {{ categoria.category }}
+                </option>
+            </select>
+        </div>
+
+        <div class="support-plans-heading">
+            <h2>Planes de {{ categoriaSeleccionada?.category }}</h2>
+            <button type="button" class="btn btn-primary" (click)="nuevoPlan()">Crear plan</button>
+        </div>
+
+        <div class="support-plan-list" *ngIf="categoriaSeleccionada?.products?.length; else noPlans">
+            <article class="support-plan-row" *ngFor="let plan of categoriaSeleccionada?.products; let i = index">
+                <img [src]="plan.imagen" [alt]="plan.alt">
+                <div class="support-plan-details">
+                    <h3>{{ plan.nombre }}</h3>
+                    <p>{{ plan.descripcionCorta }}</p>
+                    <strong>{{ plan.precio }}</strong>
+                </div>
+                <div class="support-plan-actions">
+                    <button type="button" class="btn btn-secondary" (click)="editarPlan(plan, i)">
+                        <i class="bi bi-pencil"></i> Editar
+                    </button>
+                    <button type="button" class="btn btn-danger" (click)="eliminarPlan(plan)">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                </div>
+            </article>
+        </div>
+        <ng-template #noPlans>
+            <p class="text-muted">No hay planes en esta categoría.</p>
+        </ng-template>
+    </section>
+
+    <form class="support-plans-panel support-plan-form" [formGroup]="productForm" (ngSubmit)="guardarPlan()">
+        <h2>{{ editando ? 'Editar plan' : 'Crear plan' }}</h2>
+        <div class="support-plan-form-grid">
+            <div class="mb-3">
+                <label for="plan-name" class="form-label">Nombre del plan</label>
+                <input id="plan-name" class="form-control" formControlName="nombre">
+                <small class="text-danger" *ngIf="productForm.controls.nombre.touched && productForm.controls.nombre.invalid">Ingresa el nombre del plan.</small>
+            </div>
+            <div class="mb-3">
+                <label for="plan-price" class="form-label">Precio mensual</label>
+                <input id="plan-price" class="form-control" placeholder="$5.990 /mes" formControlName="precio">
+                <small class="text-danger" *ngIf="productForm.controls.precio.touched && productForm.controls.precio.invalid">Usa el formato $5.990 /mes.</small>
+            </div>
+            <div class="mb-3">
+                <label for="plan-image" class="form-label">Imagen del plan</label>
+                <input
+                    id="plan-image"
+                    type="file"
+                    class="form-control"
+                    accept="image/*"
+                    (change)="seleccionarImagen($event)">
+                <small class="form-text text-muted">
+                    Selecciona una imagen desde tu equipo. Se optimiza y guarda en este navegador.
+                    <span *ngIf="editando">Si no seleccionas otra, se conserva la imagen actual.</span>
+                </small>
+                <small class="text-danger" *ngIf="productForm.controls.imagen.touched && productForm.controls.imagen.invalid">
+                    Selecciona una imagen para el plan.
+                </small>
+                <img
+                    *ngIf="productForm.controls.imagen.value"
+                    class="support-plan-image-preview"
+                    [src]="productForm.controls.imagen.value"
+                    [alt]="productForm.controls.alt.value || 'Vista previa del plan'">
+            </div>
+            <div class="mb-3">
+                <label for="plan-alt" class="form-label">Texto alternativo de imagen</label>
+                <input id="plan-alt" class="form-control" formControlName="alt">
+                <small class="text-danger" *ngIf="productForm.controls.alt.touched && productForm.controls.alt.invalid">Ingresa un texto alternativo.</small>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="plan-short-description" class="form-label">Descripción corta</label>
+            <textarea id="plan-short-description" class="form-control" rows="2" formControlName="descripcionCorta"></textarea>
+            <small class="text-danger" *ngIf="productForm.controls.descripcionCorta.touched && productForm.controls.descripcionCorta.invalid">Ingresa una descripción corta.</small>
+        </div>
+        <div class="mb-3">
+            <label for="plan-description" class="form-label">Descripción completa</label>
+            <textarea id="plan-description" class="form-control" rows="3" formControlName="descripcion"></textarea>
+            <small class="text-danger" *ngIf="productForm.controls.descripcion.touched && productForm.controls.descripcion.invalid">Ingresa la descripción completa.</small>
+        </div>
+        <div class="form-check mb-3">
+            <input id="plan-discount" type="checkbox" class="form-check-input" formControlName="tieneDescuento" (change)="actualizarDescuento()">
+            <label for="plan-discount" class="form-check-label">Mostrar plan con descuento</label>
+        </div>
+        <div class="mb-3" *ngIf="productForm.controls.tieneDescuento.value">
+            <label for="plan-badge" class="form-label">Texto del descuento</label>
+            <input id="plan-badge" class="form-control" formControlName="textoBadge">
+            <small class="text-danger" *ngIf="productForm.controls.textoBadge.touched && productForm.controls.textoBadge.invalid">Describe el descuento.</small>
+        </div>
+
+        <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">
+            {{ mensaje }}
+        </div>
+        <div class="support-plan-actions">
+            <button type="submit" class="btn btn-primary">{{ editando ? 'Guardar cambios' : 'Guardar nuevo plan' }}</button>
+            <button *ngIf="editando" type="button" class="btn btn-secondary" (click)="nuevoPlan()">Cancelar</button>
+        </div>
+    </form>
+</div>

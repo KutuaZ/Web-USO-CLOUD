@@ -15,6 +15,7 @@ import {
   PHONE_PATTERN,
   validarEdad
 } from '../../shared/validators/account.validators';
+import { DemoAccountsService } from '../../shared/services/demo-accounts.service';
 
 interface RegisteredUser {
   username: string;
@@ -42,11 +43,14 @@ export class Register implements AfterViewInit, OnDestroy {
 
   registerForm;
 
-  constructor(private formBuilder: FormBuilder) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private demoAccounts: DemoAccountsService
+  ) {
     this.registerForm = this.formBuilder.nonNullable.group(
       {
-        username: ['', Validators.required],
-        nombreCompleto: ['', Validators.required],
+        username: ['', [Validators.required, Validators.pattern(/\S/)]],
+        nombreCompleto: ['', [Validators.required, Validators.pattern(/\S/)]],
         fechaNacimiento: [
           '',
           [Validators.required, validarEdad]
@@ -124,12 +128,12 @@ export class Register implements AfterViewInit, OnDestroy {
 
     const datos = this.registerForm.getRawValue();
     const usuario: RegisteredUser = {
-      username: datos.username,
-      nombreCompleto: datos.nombreCompleto,
+      username: datos.username.trim(),
+      nombreCompleto: datos.nombreCompleto.trim(),
       fechaNacimiento: datos.fechaNacimiento,
       telefono: datos.telefono,
-      direccion: datos.direccion,
-      email: datos.email,
+      direccion: datos.direccion.trim(),
+      email: datos.email.trim().toLowerCase(),
       password: datos.password
     };
 
@@ -140,9 +144,13 @@ export class Register implements AfterViewInit, OnDestroy {
       usuarios = JSON.parse(usuariosGuardados) as RegisteredUser[];
     }
 
-    const usuarioExistente = usuarios.some((item) =>
+    const identificadorDemo = this.demoAccounts.getAccounts().some((item) =>
       item.username.toLowerCase() === usuario.username.toLowerCase() ||
-      item.email.toLowerCase() === usuario.email.toLowerCase()
+      item.email.trim().toLowerCase() === usuario.email
+    );
+    const usuarioExistente = identificadorDemo || usuarios.some((item) =>
+      item.username.toLowerCase() === usuario.username.toLowerCase() ||
+      item.email.trim().toLowerCase() === usuario.email
     );
 
     if (usuarioExistente) {

@@ -40,6 +40,15 @@ export class Navbar {
     void this.router.navigate(['/login']);
   }
 
+  navegarEditorCarrusel(event: Event) {
+    event.preventDefault();
+    void this.router.navigate(['/']).then(() => {
+      window.setTimeout(() => {
+        document.getElementById('carousel-editor')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
   alternarServicios() {
     this.menuServiciosAbierto = !this.menuServiciosAbierto;
     this.menuUsuarioAbierto = false;

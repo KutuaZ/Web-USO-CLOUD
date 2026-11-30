@@ -1,55 +1,152 @@
 <div class="container">
     <section class="hero">
-        <h1>Asignación de roles</h1>
-        <p>Admin puede asignar el rol de cliente, soporte o administrador a cuentas registradas.</p>
+        <h1>Administración de cuentas</h1>
+        <p>Crea, modifica y elimina cuentas, y asigna los roles de USO Cloud.</p>
     </section>
 
     <p class="admin-demo-note">
-        Las cuentas demo no aparecen en este listado y se mantienen protegidas como accesos de prueba.
+        Las cuentas demo son accesos de prueba protegidos y no se modifican desde este panel.
     </p>
 
-    <form class="admin-roles-panel" [formGroup]="roleForm" (ngSubmit)="guardarRoles()">
-        <div class="admin-roles-header">
-            <h2>Cuentas registradas</h2>
-            <button type="submit" class="btn btn-primary">Guardar roles</button>
-        </div>
+    <section class="admin-account-layout">
+        <form class="admin-accounts-panel" [formGroup]="accountForm" (ngSubmit)="guardarCuenta()">
+            <h2>{{ editingUsername ? 'Editar cuenta' : 'Crear cuenta' }}</h2>
 
-        <div class="admin-roles-table-wrap" *ngIf="cuentas.length > 0; else noAccounts">
-            <table class="admin-roles-table">
-                <thead>
-                    <tr>
-                        <th>Cuenta</th>
-                        <th>Correo</th>
-                        <th>Rol asignado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let cuenta of cuentas">
-                        <td>
-                            <strong>{{ cuenta.nombreCompleto || cuenta.username }}</strong>
-                            <span class="admin-account-username">{{ cuenta.username }}</span>
-                        </td>
-                        <td>{{ cuenta.email }}</td>
-                        <td>
-                            <select class="form-control" [formControl]="roleForm.controls[cuenta.username]">
-                                <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
-                            </select>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <div class="mb-3">
+                <label for="admin-username" class="form-label">Nombre de usuario</label>
+                <input id="admin-username" class="form-control" formControlName="username">
+                <small class="text-danger" *ngIf="accountForm.controls.username.touched && accountForm.controls.username.invalid">
+                    Ingresa un nombre de usuario válido.
+                </small>
+            </div>
 
-        <ng-template #noAccounts>
-            <p class="text-muted">Todavía no hay cuentas registradas para asignarles un rol.</p>
-        </ng-template>
+            <div class="mb-3">
+                <label for="admin-name" class="form-label">Nombre completo</label>
+                <input id="admin-name" class="form-control" formControlName="nombreCompleto">
+                <small class="text-danger" *ngIf="accountForm.controls.nombreCompleto.touched && accountForm.controls.nombreCompleto.invalid">
+                    Ingresa el nombre completo.
+                </small>
+            </div>
 
-        <div class="alert mt-3"
-            [class.alert-danger]="mensajeEsError"
-            [class.alert-success]="!mensajeEsError"
-            *ngIf="mensaje"
-            role="alert">
-            {{ mensaje }}
-        </div>
-    </form>
+            <div class="mb-3">
+                <label for="admin-birthdate" class="form-label">Fecha de nacimiento</label>
+                <input id="admin-birthdate" type="date" class="form-control" formControlName="fechaNacimiento">
+                <small class="text-danger" *ngIf="accountForm.controls.fechaNacimiento.touched && accountForm.controls.fechaNacimiento.hasError('required')">
+                    La fecha de nacimiento es obligatoria.
+                </small>
+                <small class="text-danger" *ngIf="accountForm.controls.fechaNacimiento.touched && accountForm.controls.fechaNacimiento.hasError('edadMinima')">
+                    La cuenta debe tener al menos 13 años.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-phone" class="form-label">Teléfono</label>
+                <input id="admin-phone" type="tel" class="form-control" inputmode="tel" formControlName="telefono">
+                <small class="text-danger" *ngIf="accountForm.controls.telefono.touched && accountForm.controls.telefono.invalid">
+                    Ingresa un teléfono válido (ejemplo: +56912345678).
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-address" class="form-label">Dirección (opcional)</label>
+                <input id="admin-address" class="form-control" formControlName="direccion">
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-email" class="form-label">Correo electrónico</label>
+                <input id="admin-email" type="email" class="form-control" formControlName="email">
+                <small class="text-danger" *ngIf="accountForm.controls.email.touched && accountForm.controls.email.invalid">
+                    Ingresa un correo electrónico válido.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-password" class="form-label">
+                    {{ editingUsername ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+                </label>
+                <input id="admin-password" type="password" class="form-control" autocomplete="new-password" formControlName="password">
+                <small class="text-muted" *ngIf="editingUsername">Déjala vacía para conservar la contraseña actual.</small>
+                <small class="text-danger" *ngIf="accountForm.controls.password.touched && accountForm.controls.password.hasError('required')">
+                    La contraseña es obligatoria para crear una cuenta.
+                </small>
+                <small class="text-danger" *ngIf="accountForm.controls.password.touched && (accountForm.controls.password.hasError('minlength') || accountForm.controls.password.hasError('maxlength'))">
+                    La contraseña debe tener entre 6 y 18 caracteres.
+                </small>
+                <small class="text-danger" *ngIf="accountForm.controls.password.touched && accountForm.controls.password.hasError('pattern')">
+                    Debe incluir al menos una mayúscula y un número.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-confirm-password" class="form-label">Confirmar contraseña</label>
+                <input id="admin-confirm-password" type="password" class="form-control" autocomplete="new-password" formControlName="confirmPassword">
+                <small class="text-danger" *ngIf="accountForm.controls.confirmPassword.touched && accountForm.controls.confirmPassword.hasError('required')">
+                    Confirma la contraseña.
+                </small>
+                <small class="text-danger" *ngIf="accountForm.controls.confirmPassword.touched && accountForm.hasError('passwordsNoCoinciden')">
+                    Las contraseñas no coinciden.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="admin-role" class="form-label">Rol</label>
+                <select id="admin-role" class="form-control" formControlName="role" [disabled]="editingUsername === usuarioActual">
+                    <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+                </select>
+                <small class="text-muted" *ngIf="editingUsername === usuarioActual">
+                    No puedes cambiar tu propio rol desde esta sesión.
+                </small>
+            </div>
+
+            <div class="alert" [class.alert-danger]="mensajeEsError" [class.alert-success]="!mensajeEsError" *ngIf="mensaje" role="alert">
+                {{ mensaje }}
+            </div>
+
+            <div class="admin-account-actions">
+                <button type="submit" class="btn btn-primary">{{ editingUsername ? 'Guardar cambios' : 'Crear cuenta' }}</button>
+                <button *ngIf="editingUsername" type="button" class="btn btn-secondary" (click)="cancelarEdicion()">Cancelar</button>
+            </div>
+        </form>
+
+        <article class="admin-accounts-panel">
+            <h2>Cuentas registradas ({{ cuentas.length }})</h2>
+
+            <div class="admin-accounts-table-wrap" *ngIf="cuentas.length > 0; else noAccounts">
+                <table class="admin-accounts-table">
+                    <thead>
+                        <tr>
+                            <th>Cuenta</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let cuenta of cuentas">
+                            <td>
+                                <strong>{{ cuenta.nombreCompleto || cuenta.username }}</strong>
+                                <span class="admin-account-username">{{ cuenta.username }}</span>
+                            </td>
+                            <td>{{ cuenta.email }}</td>
+                            <td><span class="admin-account-role">{{ cuenta.role || 'cliente' }}</span></td>
+                            <td>
+                                <div class="admin-account-row-actions">
+                                    <button type="button" class="btn btn-secondary" (click)="editarCuenta(cuenta)">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </button>
+                                    <button type="button" class="btn btn-danger" (click)="eliminarCuenta(cuenta)">
+                                        <i class="bi bi-trash"></i> Eliminar
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ng-template #noAccounts>
+                <p class="text-muted">Todavía no hay cuentas registradas.</p>
+            </ng-template>
+        </article>
+    </section>
 </div>

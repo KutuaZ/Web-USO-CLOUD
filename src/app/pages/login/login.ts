@@ -28,8 +28,8 @@ export class Login {
     private demoAccounts: DemoAccountsService
   ) {
     this.loginForm = this.formBuilder.nonNullable.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required]
+      username: ['', [Validators.required, Validators.pattern(/\S/)]],
+      password: ['', [Validators.required, Validators.pattern(/\S/)]]
     });
   }
 
@@ -51,7 +51,7 @@ export class Login {
 
     const usuario = usuarios.find((item) =>
       item.username.toLowerCase() === identificador ||
-      item.email.toLowerCase() === identificador
+      item.email.trim().toLowerCase() === identificador
     );
 
     if (!usuario || usuario.password !== datos.password) {

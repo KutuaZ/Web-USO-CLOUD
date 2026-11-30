@@ -38,14 +38,22 @@
     <!-- Editor del carrusel (oculto por defecto con *ngIf igual que d-none) -->
     <section id="carousel-editor" class="carousel-editor" *ngIf="mostrarEditorCarrusel">
         <h2>Administrar imágenes del carrusel</h2>
-        <p>Selecciona una imagen para cada diapositiva. Los cambios se guardan en este navegador.</p>
+        <p>Selecciona imágenes de hasta 10 MB. Los cambios se guardan en este navegador.</p>
         <div class="row g-3">
             <div class="col-12 col-md-4" *ngFor="let slide of slides; let i = index">
                 <label [for]="'carousel-image-' + (i + 1)" class="form-label">Imagen {{ i + 1 }}</label>
-                <input type="file" class="form-control carousel-image-input" [id]="'carousel-image-' + (i + 1)" accept="image/*">
+                <input
+                    type="file"
+                    class="form-control carousel-image-input"
+                    [id]="'carousel-image-' + (i + 1)"
+                    accept="image/*"
+                    (change)="seleccionarImagenCarrusel($event, i)">
             </div>
         </div>
-        <button type="button" class="btn mt-3" id="reset-carousel-images">Restaurar imágenes originales</button>
+        <button type="button" class="btn mt-3" id="reset-carousel-images" (click)="restaurarImagenesCarrusel()">
+            Restaurar imágenes originales
+        </button>
+        <p *ngIf="mensajeCarrusel" class="carousel-editor-message" role="status">{{ mensajeCarrusel }}</p>
     </section>
 
     <!-- Tarjetas de categorías -->

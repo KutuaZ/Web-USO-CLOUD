@@ -231,7 +231,7 @@ export class SoporteUsuarios {
     );
     const emailUsed = allRegisteredAccounts.some((cuenta) =>
       cuenta.username.toLowerCase() !== usernameOriginal?.toLowerCase() &&
-      cuenta.email.toLowerCase() === normalizedEmail
+      cuenta.email.trim().toLowerCase() === normalizedEmail
     );
     const usernameUsedByDemo = this.demoAccounts.getAccounts().some((cuenta) =>
       cuenta.username.toLowerCase() === normalizedUsername

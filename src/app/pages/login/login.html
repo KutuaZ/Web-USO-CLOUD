@@ -13,12 +13,18 @@
                     <small class="text-danger" *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.hasError('required')">
                         El usuario o correo es obligatorio.
                     </small>
+                    <small class="text-danger" *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.hasError('pattern')">
+                        Ingresa un usuario o correo válido.
+                    </small>
                 </div>
                 <div class="mb-3">
                     <label for="password" class="form-label">Contraseña</label>
                     <input type="password" class="form-control" id="password" name="password" formControlName="password">
                     <small class="text-danger" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
                         La contraseña es obligatoria.
+                    </small>
+                    <small class="text-danger" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('pattern')">
+                        La contraseña no puede contener solo espacios.
                     </small>
                 </div>
                 <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
