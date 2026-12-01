@@ -30,7 +30,24 @@
 
             <div class="mb-3">
                 <label for="admin-birthdate" class="form-label">Fecha de nacimiento</label>
-                <input id="admin-birthdate" type="date" class="form-control" formControlName="fechaNacimiento">
+                <div class="date-input-wrapper">
+                    <button
+                        type="button"
+                        class="date-input-icon"
+                        aria-label="Abrir calendario"
+                        (click)="abrirCalendario()">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                    </button>
+                    <input
+                        id="admin-birthdate"
+                        #fechaNacimiento
+                        type="text"
+                        class="form-control date-input"
+                        formControlName="fechaNacimiento"
+                        autocomplete="bday"
+                        placeholder="Selecciona una fecha"
+                        readonly>
+                </div>
                 <small class="text-danger" *ngIf="accountForm.controls.fechaNacimiento.touched && accountForm.controls.fechaNacimiento.hasError('required')">
                     La fecha de nacimiento es obligatoria.
                 </small>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -9,6 +9,9 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
+import flatpickr from 'flatpickr';
+import { Spanish } from 'flatpickr/dist/l10n/es';
+import type { Instance } from 'flatpickr/dist/types/instance';
 import { DemoAccountsService } from '../../shared/services/demo-accounts.service';
 import {
   PASSWORD_PATTERN,
@@ -64,7 +67,10 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   templateUrl: './soporte-usuarios.html',
   styleUrl: './soporte-usuarios.css'
 })
-export class SoporteUsuarios {
+export class SoporteUsuarios implements AfterViewInit, OnDestroy {
+  @ViewChild('fechaNacimientoInput') fechaNacimientoInput?: ElementRef<HTMLInputElement>;
+  private calendario?: Instance;
+
   cuentas: ManagedAccount[] = [];
   mensaje = '';
   mensajeEsError = false;
@@ -89,6 +95,36 @@ export class SoporteUsuarios {
 
     this.establecerValidadoresPassword(true);
     this.cargarCuentas();
+  }
+
+  abrirCalendario(): void {
+    this.calendario?.open();
+  }
+
+  ngAfterViewInit(): void {
+    if (!this.fechaNacimientoInput) {
+      return;
+    }
+
+    this.calendario = flatpickr(this.fechaNacimientoInput.nativeElement, {
+      altInput: true,
+      altInputClass: 'form-control date-input',
+      altFormat: 'd/m/Y',
+      dateFormat: 'Y-m-d',
+      disableMobile: true,
+      locale: Spanish,
+      monthSelectorType: 'dropdown',
+      maxDate: 'today',
+      allowInput: false,
+      onChange: (_selectedDates, dateText) => {
+        this.accountForm.get('fechaNacimiento')?.setValue(dateText);
+        this.accountForm.get('fechaNacimiento')?.markAsTouched();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.calendario?.destroy();
   }
 
   iniciarNuevaCuenta(): void {

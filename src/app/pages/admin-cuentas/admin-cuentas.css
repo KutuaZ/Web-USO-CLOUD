@@ -1,0 +1,86 @@
+/* Estilos para admin-cuentas unificados con Flatpickr */
+.date-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.date-input-icon {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted, #94a3b8);
+    cursor: pointer;
+    z-index: 2;
+    font-size: 1.1rem;
+}
+
+.date-input-icon:hover {
+    color: var(--primary-color, #38bdf8);
+}
+
+.date-input {
+    padding-right: 40px !important;
+    background-color: var(--bg-card, #151c2c) !important;
+    color: var(--text-main, #f8fafc) !important;
+    border-color: var(--border-color, #1e293b) !important;
+}
+
+/* Flatpickr esencial para admin-cuentas */
+.flatpickr-input {
+    display: none !important;
+}
+.flatpickr-calendar {
+    background: var(--bg-card, #151c2c);
+    border: 1px solid var(--border-color, #1e293b);
+    border-radius: var(--radius, 12px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    color: var(--text-main, #f8fafc);
+    font-family: var(--font-main, system-ui);
+    padding: 0.5rem;
+    z-index: 9999;
+}
+.flatpickr-calendar .flatpickr-months {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+.flatpickr-calendar .flatpickr-current-month {
+    color: var(--text-main);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.flatpickr-calendar .flatpickr-month {
+    color: var(--text-main);
+    font-weight: 600;
+}
+.flatpickr-calendar .flatpickr-weekdays {
+    color: var(--text-muted, #94a3b8);
+    margin-bottom: 0.4rem;
+}
+.flatpickr-calendar .flatpickr-day {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    color: var(--text-main);
+    font-size: 0.875rem;
+    margin: 0.1rem;
+}
+.flatpickr-calendar .flatpickr-day.flatpickr-day-selected {
+    background: var(--primary-color, #38bdf8);
+    border-color: var(--primary-color);
+    color: #000;
+}
+.flatpickr-calendar .flatpickr-day.today {
+    border-color: var(--primary-color);
+}
+.flatpickr-calendar .flatpickr-day.disabled {
+    color: var(--no-discount-color, #475569);
+    cursor: not-allowed;
+}
+.flatpickr-calendar .flatpickr-day:hover {
+    background: rgba(56, 189, 248, 0.1);
+    cursor: pointer;
+}

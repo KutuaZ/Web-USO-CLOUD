@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -18,6 +18,9 @@ import {
   PHONE_PATTERN,
   validarEdad
 } from '../../shared/validators/account.validators';
+import flatpickr from 'flatpickr';
+import { Spanish } from 'flatpickr/dist/l10n/es';
+import type { Instance } from 'flatpickr/dist/types/instance';
 
 interface ManagedAccount {
   username: string;
@@ -68,7 +71,10 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   templateUrl: './admin-roles.html',
   styleUrl: './admin-roles.css'
 })
-export class AdminRoles {
+export class AdminRoles implements AfterViewInit, OnDestroy {
+  @ViewChild('fechaNacimiento') fechaNacimientoInput?: ElementRef<HTMLInputElement>;
+  private calendario?: Instance;
+
   cuentas: ManagedAccount[] = [];
   mensaje = '';
   mensajeEsError = false;
@@ -101,6 +107,36 @@ export class AdminRoles {
     this.cargarCuentas();
   }
 
+  ngAfterViewInit(): void {
+    if (!this.fechaNacimientoInput) {
+      return;
+    }
+
+    this.calendario = flatpickr(this.fechaNacimientoInput.nativeElement, {
+      altInput: true,
+      altInputClass: 'form-control date-input',
+      altFormat: 'd/m/Y',
+      dateFormat: 'Y-m-d',
+      disableMobile: true,
+      locale: Spanish,
+      monthSelectorType: 'dropdown',
+      maxDate: 'today',
+      allowInput: false,
+      onChange: (_selectedDates, dateText) => {
+        this.accountForm.controls.fechaNacimiento.setValue(dateText);
+        this.accountForm.controls.fechaNacimiento.markAsTouched();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.calendario?.destroy();
+  }
+
+  abrirCalendario(): void {
+    this.calendario?.open();
+  }
+
   iniciarNuevaCuenta(): void {
     this.editingUsername = null;
     this.accountForm.reset({
@@ -114,6 +150,7 @@ export class AdminRoles {
       confirmPassword: '',
       role: 'cliente'
     });
+    this.calendario?.clear();
     this.establecerValidadoresPassword(true);
     this.mensaje = '';
     this.mensajeEsError = false;
@@ -132,6 +169,11 @@ export class AdminRoles {
       confirmPassword: '',
       role: cuenta.role || 'cliente'
     });
+    if (cuenta.fechaNacimiento) {
+      this.calendario?.setDate(cuenta.fechaNacimiento, false);
+    } else {
+      this.calendario?.clear();
+    }
     this.establecerValidadoresPassword(false);
     this.mensaje = '';
     this.mensajeEsError = false;
