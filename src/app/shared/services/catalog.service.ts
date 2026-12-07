@@ -1,5 +1,15 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Product } from '../product-card/product-card';
+
+export interface PlanApi {
+  id: string;
+  category: string;
+  name: string;
+  price: number;
+  suscriptores: number;
+}
 
 export interface CategoryConfig {
   slug: string;
@@ -13,6 +23,14 @@ export interface CategoryConfig {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly storageKey = 'usoCloudCatalogCategories';
+  private readonly apiUrl = 'http://localhost:3000/planes';
+
+  constructor(private http: HttpClient) {}
+
+  obtenerPlanes(): Observable<PlanApi[]> {
+    return this.http.get<PlanApi[]>(this.apiUrl);
+  }
+
   private readonly categories: CategoryConfig[] = [
     {
       slug: 'vps',

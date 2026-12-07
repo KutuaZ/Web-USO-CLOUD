@@ -1,0 +1,16 @@
+{
+  "planes": [
+    { "id": "1", "category": "vps", "name": "USO VPS Nano Linux", "price": 5990, "suscriptores": 142 },
+    { "id": "2", "category": "vps", "name": "USO VPS Docker Ready", "price": 12990, "suscriptores": 76 },
+    { "id": "3", "category": "vps", "name": "USO Nodo Dedicado Ryzen", "price": 29990, "suscriptores": 38 },
+    { "id": "4", "category": "bases-datos", "name": "USO Cluster PostgreSQL", "price": 8990, "suscriptores": 89 },
+    { "id": "5", "category": "bases-datos", "name": "USO Motor Oracle / SQL Pro", "price": 19990, "suscriptores": 27 },
+    { "id": "6", "category": "bases-datos", "name": "USO Redis In-Memory Cache", "price": 4990, "suscriptores": 64 },
+    { "id": "7", "category": "contenedores", "name": "USO App Container Individual", "price": 3990, "suscriptores": 53 },
+    { "id": "8", "category": "contenedores", "name": "USO Kubernetes Starter", "price": 24990, "suscriptores": 31 },
+    { "id": "9", "category": "contenedores", "name": "USO Private Registry", "price": 2990, "suscriptores": 47 },
+    { "id": "10", "category": "aiops", "name": "USO Firewall WAF + Anti-DDoS", "price": 7990, "suscriptores": 58 },
+    { "id": "11", "category": "aiops", "name": "USO Monitor IA Log Analyzer", "price": 9990, "suscriptores": 19 },
+    { "id": "12", "category": "aiops", "name": "USO Disaster Recovery Backup", "price": 5490, "suscriptores": 42 }
+  ]
+}

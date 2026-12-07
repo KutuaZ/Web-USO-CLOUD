@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CatalogService, CategoryConfig } from '../../shared/services/catalog.service';
+import { CatalogService, CategoryConfig, PlanApi } from '../../shared/services/catalog.service';
 import { Product } from '../../shared/product-card/product-card';
 
 @Component({
@@ -10,8 +10,10 @@ import { Product } from '../../shared/product-card/product-card';
   templateUrl: './soporte-planes.html',
   styleUrl: './soporte-planes.css'
 })
-export class SoportePlanes {
+export class SoportePlanes implements OnInit {
   categorias: CategoryConfig[] = [];
+  suscriptoresPorPlan = new Map<string, number>();
+  errorCargaSuscriptores = '';
   mensaje = '';
   mensajeEsError = false;
   editando = false;
@@ -38,6 +40,26 @@ export class SoportePlanes {
       tieneDescuento: [false],
       textoBadge: ['Sin descuento', Validators.required]
     });
+  }
+
+  ngOnInit(): void {
+    this.catalogService.obtenerPlanes().subscribe({
+      next: (planes) => {
+        this.suscriptoresPorPlan = new Map(
+          planes.map((plan: PlanApi) => [
+            `${plan.category}:${plan.name}`,
+            plan.suscriptores
+          ])
+        );
+      },
+      error: () => {
+        this.errorCargaSuscriptores = 'No se pudieron cargar los suscriptores simulados. Verifica que json-server esté activo en el puerto 3000.';
+      }
+    });
+  }
+
+  obtenerSuscriptores(category: string, nombrePlan: string): number | undefined {
+    return this.suscriptoresPorPlan.get(`${category}:${nombrePlan}`);
   }
 
   get categoriaSeleccionada(): CategoryConfig | undefined {

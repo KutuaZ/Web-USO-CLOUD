@@ -5,6 +5,9 @@
     </section>
 
     <section class="support-plans-panel">
+        <div class="alert alert-warning" *ngIf="errorCargaSuscriptores" role="alert">
+            {{ errorCargaSuscriptores }}
+        </div>
         <div class="mb-3">
             <label for="plan-category" class="form-label">Categoría</label>
             <select
@@ -30,6 +33,9 @@
                     <h3>{{ plan.nombre }}</h3>
                     <p>{{ plan.descripcionCorta }}</p>
                     <strong>{{ plan.precio }}</strong>
+                    <span class="badge bg-primary ms-2">
+                        {{ obtenerSuscriptores(categorySlug, plan.nombre) ?? '—' }} activos
+                    </span>
                 </div>
                 <div class="support-plan-actions">
                     <button type="button" class="btn btn-secondary" (click)="editarPlan(plan, i)">
