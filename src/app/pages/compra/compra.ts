@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ConversorDolarComponent } from '../../shared/conversor-dolar/conversor-dolar';
 
 interface CloudSubscription {
   name: string;
@@ -13,7 +14,7 @@ interface CloudSubscription {
 
 @Component({
   selector: 'app-compra',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ConversorDolarComponent],
   templateUrl: './compra.html',
   styleUrl: './compra.css'
 })
@@ -30,6 +31,7 @@ export class Compra implements OnInit {
   categorySlug = '';
   description = '';
   price = '$0 /mes';
+  precioEnPesos = 0;
 
   cuentaCliente = 'Usuario no identificado';
 
@@ -40,6 +42,7 @@ export class Compra implements OnInit {
     this.categorySlug = params.get('categorySlug') || '';
     this.description = params.get('description') || '';
     this.price = params.get('price') || '$0 /mes';
+    this.precioEnPesos = Number(this.price.replace(/\D/g, '')) || 0;
 
     this.cuentaCliente =
       localStorage.getItem('usoCloudUsername') || 'Usuario no identificado';

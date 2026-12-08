@@ -17,6 +17,7 @@
             <p>{{ category }}</p>
             <p *ngIf="description">{{ description }}</p>
             <strong>{{ price }}</strong>
+            <app-conversor-dolar [precioClp]="precioEnPesos"></app-conversor-dolar>
             <div class="checkout-customer">
                 <i class="bi bi-person-circle"></i> Cuenta: <span>{{ cuentaCliente }}</span>
             </div>

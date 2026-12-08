@@ -1,0 +1,16 @@
+.currency-converter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.currency-result {
+  color: var(--primary-color);
+}
+
+.currency-error {
+  flex-basis: 100%;
+  color: #b02a37;
+}

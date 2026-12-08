@@ -1,0 +1,7 @@
+<div class="currency-converter">
+  <button type="button" class="btn btn-outline-primary" (click)="convertir()" [disabled]="cargando()">
+    {{ cargando() ? 'Consultando dólar...' : 'Ver en USD' }}
+  </button>
+  <strong *ngIf="precioUsd()" class="currency-result">≈ {{ precioUsd() }} USD</strong>
+  <small *ngIf="error()" class="currency-error" role="alert">{{ error() }}</small>
+</div>
