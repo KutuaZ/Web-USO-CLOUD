@@ -23,7 +23,7 @@ export interface CategoryConfig {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly storageKey = 'usoCloudCatalogCategories';
-  private readonly apiUrl = 'http://localhost:3000/planes';
+  private readonly apiUrl = '/api/planes';
 
   constructor(private http: HttpClient) {}
 
