@@ -1,8 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CatalogService, CategoryConfig, PlanApi } from '../../shared/services/catalog.service';
-import { Product } from '../../shared/product-card/product-card';
+import {
+  CatalogService,
+  CategoryConfig,
+  PlanApi,
+  PlanPayload
+} from '../../shared/services/catalog.service';
 
 @Component({
   selector: 'app-soporte-planes',
@@ -12,12 +16,12 @@ import { Product } from '../../shared/product-card/product-card';
 })
 export class SoportePlanes implements OnInit {
   categorias: CategoryConfig[] = [];
-  suscriptoresPorPlan = new Map<string, number>();
-  errorCargaSuscriptores = '';
+  planes: PlanApi[] = [];
+  errorCargaPlanes = '';
   mensaje = '';
   mensajeEsError = false;
   editando = false;
-  indiceProducto = -1;
+  editandoPlanId: string | null = null;
   categorySlug = '';
   productForm;
   private imageSelectionToken = 0;
@@ -26,7 +30,8 @@ export class SoportePlanes implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private catalogService: CatalogService
+    private catalogService: CatalogService,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.cargarCategorias();
     this.categorySlug = this.categorias[0]?.slug || '';
@@ -43,27 +48,19 @@ export class SoportePlanes implements OnInit {
   }
 
   ngOnInit(): void {
-    this.catalogService.obtenerPlanes().subscribe({
-      next: (planes) => {
-        this.suscriptoresPorPlan = new Map(
-          planes.map((plan: PlanApi) => [
-            `${plan.category}:${plan.name}`,
-            plan.suscriptores
-          ])
-        );
-      },
-      error: () => {
-        this.errorCargaSuscriptores = 'No se pudieron cargar los suscriptores simulados. Verifica que json-server esté activo en el puerto 3000.';
-      }
-    });
+    this.cargarPlanes();
   }
 
-  obtenerSuscriptores(category: string, nombrePlan: string): number | undefined {
-    return this.suscriptoresPorPlan.get(`${category}:${nombrePlan}`);
+  get planesCategoriaSeleccionada(): PlanApi[] {
+    return this.planes.filter((plan) => plan.category === this.categorySlug);
   }
 
   get categoriaSeleccionada(): CategoryConfig | undefined {
     return this.categorias.find((categoria) => categoria.slug === this.categorySlug);
+  }
+
+  formatearPrecio(precio: number): string {
+    return this.catalogService.formatPrice(precio);
   }
 
   cambiarCategoria(slug: string): void {
@@ -74,7 +71,7 @@ export class SoportePlanes implements OnInit {
   nuevoPlan(): void {
     this.imageSelectionToken++;
     this.editando = false;
-    this.indiceProducto = -1;
+    this.editandoPlanId = null;
     this.productForm.reset({
       nombre: '',
       imagen: '',
@@ -89,19 +86,19 @@ export class SoportePlanes implements OnInit {
     this.mensajeEsError = false;
   }
 
-  editarPlan(producto: Product, index: number): void {
+  editarPlan(plan: PlanApi): void {
     this.imageSelectionToken++;
     this.editando = true;
-    this.indiceProducto = index;
+    this.editandoPlanId = plan.id;
     this.productForm.reset({
-      nombre: producto.nombre,
-      imagen: producto.imagen,
-      alt: producto.alt,
-      descripcion: producto.descripcion,
-      descripcionCorta: producto.descripcionCorta,
-      precio: producto.precio,
-      tieneDescuento: producto.tieneDescuento,
-      textoBadge: producto.textoBadge
+      nombre: plan.name,
+      imagen: plan.imagen,
+      alt: plan.alt,
+      descripcion: plan.descripcion,
+      descripcionCorta: plan.descripcionCorta,
+      precio: this.catalogService.formatPrice(plan.price),
+      tieneDescuento: plan.tieneDescuento,
+      textoBadge: plan.textoBadge
     });
     this.mensaje = '';
     this.mensajeEsError = false;
@@ -122,61 +119,74 @@ export class SoportePlanes implements OnInit {
       return;
     }
 
-    const estabaEditando = this.editando;
+    const estabaEditando = this.editandoPlanId !== null;
     const datos = this.productForm.getRawValue();
-    const products = [...category.products];
-    const product: Product = {
-      ...datos,
-      nombre: datos.nombre.trim(),
+    const price = Number(datos.precio.replace(/\D/g, ''));
+
+    if (!Number.isSafeInteger(price)) {
+      this.mensaje = 'Ingresa un precio válido.';
+      this.mensajeEsError = true;
+      return;
+    }
+
+    const payload: PlanPayload = {
+      category: category.slug,
+      name: datos.nombre.trim(),
+      price,
+      suscriptores: this.planes.find((plan) => plan.id === this.editandoPlanId)?.suscriptores || 0,
       imagen: datos.imagen.trim(),
       alt: datos.alt.trim(),
       descripcion: datos.descripcion.trim(),
       descripcionCorta: datos.descripcionCorta.trim(),
-      precio: datos.precio.trim(),
+      tieneDescuento: datos.tieneDescuento,
       textoBadge: datos.tieneDescuento ? datos.textoBadge.trim() : 'Sin descuento'
     };
 
-    if (this.editando && this.indiceProducto >= 0) {
-      products[this.indiceProducto] = product;
-    } else {
-      products.push(product);
-    }
+    const request = this.editandoPlanId
+      ? this.catalogService.actualizarPlan(this.editandoPlanId, payload)
+      : this.catalogService.crearPlan(payload);
 
-    try {
-      this.guardarCategoria({ ...category, products });
-    } catch {
-      this.mensaje = 'No se pudo guardar el plan. El almacenamiento del navegador puede estar lleno.';
-      this.mensajeEsError = true;
-      return;
-    }
-
-    this.cargarCategorias();
-    this.nuevoPlan();
-    this.mensaje = estabaEditando
-      ? 'Plan actualizado correctamente.'
-      : 'Plan creado correctamente.';
-    this.mensajeEsError = false;
+    request.subscribe({
+      next: (savedPlan) => {
+        this.planes = estabaEditando
+          ? this.planes.map((plan) => plan.id === savedPlan.id ? savedPlan : plan)
+          : [...this.planes, savedPlan];
+        this.nuevoPlan();
+        this.mensaje = estabaEditando
+          ? 'Plan actualizado correctamente.'
+          : 'Plan creado correctamente.';
+        this.mensajeEsError = false;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.mensaje = 'No se pudo guardar el plan en JSON Server. Verifica la conexión con la API.';
+        this.mensajeEsError = true;
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 
-  eliminarPlan(producto: Product): void {
-    const category = this.categoriaSeleccionada;
-    if (!category || !window.confirm(`¿Eliminar el plan "${producto.nombre}"?`)) {
+  eliminarPlan(plan: PlanApi): void {
+    if (!window.confirm(`¿Eliminar el plan "${plan.name}"?`)) {
       return;
     }
 
-    const products = category.products.filter((item) => item !== producto);
-    try {
-      this.guardarCategoria({ ...category, products });
-    } catch {
-      this.mensaje = 'No se pudo eliminar el plan del almacenamiento local.';
-      this.mensajeEsError = true;
-      return;
-    }
-
-    this.cargarCategorias();
-    this.nuevoPlan();
-    this.mensaje = 'Plan eliminado del catálogo.';
-    this.mensajeEsError = false;
+    this.catalogService.eliminarPlan(plan.id).subscribe({
+      next: () => {
+        this.planes = this.planes.filter((item) => item.id !== plan.id);
+        if (this.editandoPlanId === plan.id) {
+          this.nuevoPlan();
+        }
+        this.mensaje = 'Plan eliminado del catálogo.';
+        this.mensajeEsError = false;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.mensaje = 'No se pudo eliminar el plan de JSON Server. Verifica la conexión con la API.';
+        this.mensajeEsError = true;
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 
   actualizarDescuento(): void {
@@ -215,6 +225,7 @@ export class SoportePlanes implements OnInit {
       if (typeof reader.result !== 'string') {
         this.mensaje = 'No se pudo leer el archivo de imagen.';
         this.mensajeEsError = true;
+        this.changeDetector.markForCheck();
         return;
       }
 
@@ -236,6 +247,7 @@ export class SoportePlanes implements OnInit {
         if (!context) {
           this.mensaje = 'No se pudo procesar la imagen seleccionada.';
           this.mensajeEsError = true;
+          this.changeDetector.markForCheck();
           return;
         }
 
@@ -250,15 +262,18 @@ export class SoportePlanes implements OnInit {
           this.productForm.controls.imagen.updateValueAndValidity();
           this.mensaje = 'Imagen cargada. Guarda el plan para conservar los cambios.';
           this.mensajeEsError = false;
+          this.changeDetector.markForCheck();
         } catch {
           this.mensaje = 'No se pudo procesar la imagen. Intenta con otra más pequeña.';
           this.mensajeEsError = true;
+          this.changeDetector.markForCheck();
         }
       };
 
       image.onerror = () => {
         this.mensaje = 'No se pudo abrir la imagen seleccionada.';
         this.mensajeEsError = true;
+        this.changeDetector.markForCheck();
       };
       image.src = reader.result;
     };
@@ -266,6 +281,7 @@ export class SoportePlanes implements OnInit {
     reader.onerror = () => {
       this.mensaje = 'No se pudo leer el archivo de imagen.';
       this.mensajeEsError = true;
+      this.changeDetector.markForCheck();
     };
     reader.readAsDataURL(file);
   }
@@ -273,7 +289,7 @@ export class SoportePlanes implements OnInit {
   private limpiarFormulario(): void {
     this.imageSelectionToken++;
     this.editando = false;
-    this.indiceProducto = -1;
+    this.editandoPlanId = null;
     this.productForm.reset({
       nombre: '',
       imagen: '',
@@ -292,10 +308,17 @@ export class SoportePlanes implements OnInit {
     this.categorias = this.catalogService.getCategories();
   }
 
-  private guardarCategoria(category: CategoryConfig): void {
-    const categories = this.categorias.map((item) =>
-      item.slug === category.slug ? category : item
-    );
-    this.catalogService.saveCategories(categories);
+  private cargarPlanes(): void {
+    this.errorCargaPlanes = '';
+    this.catalogService.obtenerPlanes().subscribe({
+      next: (planes) => {
+        this.planes = planes;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.errorCargaPlanes = 'No se pudieron cargar los planes. Verifica que JSON Server esté disponible.';
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 }

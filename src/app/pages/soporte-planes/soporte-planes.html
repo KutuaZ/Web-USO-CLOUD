@@ -5,8 +5,8 @@
     </section>
 
     <section class="support-plans-panel">
-        <div class="alert alert-warning" *ngIf="errorCargaSuscriptores" role="alert">
-            {{ errorCargaSuscriptores }}
+        <div class="alert alert-warning" *ngIf="errorCargaPlanes" role="alert">
+            {{ errorCargaPlanes }}
         </div>
         <div class="mb-3">
             <label for="plan-category" class="form-label">Categoría</label>
@@ -26,19 +26,19 @@
             <button type="button" class="btn btn-primary" (click)="nuevoPlan()">Crear plan</button>
         </div>
 
-        <div class="support-plan-list" *ngIf="categoriaSeleccionada?.products?.length; else noPlans">
-            <article class="support-plan-row" *ngFor="let plan of categoriaSeleccionada?.products; let i = index">
+        <div class="support-plan-list" *ngIf="planesCategoriaSeleccionada.length; else noPlans">
+            <article class="support-plan-row" *ngFor="let plan of planesCategoriaSeleccionada">
                 <img [src]="plan.imagen" [alt]="plan.alt">
                 <div class="support-plan-details">
-                    <h3>{{ plan.nombre }}</h3>
+                    <h3>{{ plan.name }}</h3>
                     <p>{{ plan.descripcionCorta }}</p>
-                    <strong>{{ plan.precio }}</strong>
+                    <strong>{{ formatearPrecio(plan.price) }}</strong>
                     <span class="badge bg-primary ms-2">
-                        {{ obtenerSuscriptores(categorySlug, plan.nombre) ?? '—' }} activos
+                        {{ plan.suscriptores }} activos
                     </span>
                 </div>
                 <div class="support-plan-actions">
-                    <button type="button" class="btn btn-secondary" (click)="editarPlan(plan, i)">
+                    <button type="button" class="btn btn-secondary" (click)="editarPlan(plan)">
                         <i class="bi bi-pencil"></i> Editar
                     </button>
                     <button type="button" class="btn btn-danger" (click)="eliminarPlan(plan)">
@@ -74,7 +74,7 @@
                     accept="image/*"
                     (change)="seleccionarImagen($event)">
                 <small class="form-text text-muted">
-                    Selecciona una imagen desde tu equipo. Se optimiza y guarda en este navegador.
+                    Selecciona una imagen para mostrarla junto al plan. Se optimiza automáticamente al guardar.
                     <span *ngIf="editando">Si no seleccionas otra, se conserva la imagen actual.</span>
                 </small>
                 <small class="text-danger" *ngIf="productForm.controls.imagen.touched && productForm.controls.imagen.invalid">

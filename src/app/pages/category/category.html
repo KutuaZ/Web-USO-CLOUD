@@ -9,8 +9,14 @@
         <p>{{ category.subtitle }}</p>
     </section>
 
+    <div class="alert alert-warning" *ngIf="error" role="alert">
+        {{ error }}
+    </div>
+
+    <p *ngIf="loading" role="status">Cargando planes...</p>
+
     <section class="row g-4 grid-products">
-        <div class="col-12 col-md-6 col-lg-4" *ngFor="let product of category.products">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let product of products">
             <app-product-card
                 [product]="product"
                 [category]="category.category"
@@ -19,4 +25,8 @@
             </app-product-card>
         </div>
     </section>
+
+    <p *ngIf="!loading && !error && products.length === 0" class="text-muted">
+        No hay planes disponibles en esta categoría.
+    </p>
 </div>

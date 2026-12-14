@@ -64,6 +64,10 @@
     margin-bottom: 1rem;
 }
 
+.support-plan-form .form-text.text-muted {
+    color: #cbd5e1 !important;
+}
+
 .support-plan-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
