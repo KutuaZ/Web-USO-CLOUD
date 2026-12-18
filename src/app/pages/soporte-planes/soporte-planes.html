@@ -61,9 +61,9 @@
                 <small class="text-danger" *ngIf="productForm.controls.nombre.touched && productForm.controls.nombre.invalid">Ingresa el nombre del plan.</small>
             </div>
             <div class="mb-3">
-                <label for="plan-price" class="form-label">Precio mensual</label>
-                <input id="plan-price" class="form-control" placeholder="$5.990 /mes" formControlName="precio">
-                <small class="text-danger" *ngIf="productForm.controls.precio.touched && productForm.controls.precio.invalid">Usa el formato $5.990 /mes.</small>
+                <label for="plan-price" class="form-label">Precio mensual (CLP)</label>
+                <input id="plan-price" type="number" min="1" step="1" inputmode="numeric" class="form-control" placeholder="5990" formControlName="precio">
+                <small class="text-danger" *ngIf="productForm.controls.precio.touched && productForm.controls.precio.invalid">Ingresa un monto entero positivo en pesos chilenos, sin decimales.</small>
             </div>
             <div class="mb-3">
                 <label for="plan-image" class="form-label">Imagen del plan</label>

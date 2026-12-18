@@ -41,7 +41,11 @@ export class SoportePlanes implements OnInit {
       alt: ['', [Validators.required, Validators.pattern(/\S/)]],
       descripcion: ['', [Validators.required, Validators.pattern(/\S/)]],
       descripcionCorta: ['', [Validators.required, Validators.pattern(/\S/)]],
-      precio: ['', [Validators.required, Validators.pattern(/^\$[\d.]+(?:,\d{2})?\s*\/mes$/)]],
+      precio: ['', [
+        Validators.required,
+        Validators.pattern(/^[1-9]\d*$/),
+        Validators.min(1)
+      ]],
       tieneDescuento: [false],
       textoBadge: ['Sin descuento', Validators.required]
     });
@@ -96,7 +100,7 @@ export class SoportePlanes implements OnInit {
       alt: plan.alt,
       descripcion: plan.descripcion,
       descripcionCorta: plan.descripcionCorta,
-      precio: this.catalogService.formatPrice(plan.price),
+      precio: String(plan.price),
       tieneDescuento: plan.tieneDescuento,
       textoBadge: plan.textoBadge
     });
@@ -114,17 +118,17 @@ export class SoportePlanes implements OnInit {
 
     if (this.productForm.invalid) {
       this.productForm.markAllAsTouched();
-      this.mensaje = 'Revisa los datos del plan y el formato de su precio.';
+      this.mensaje = 'Revisa los datos del plan y que el precio sea un entero positivo en CLP.';
       this.mensajeEsError = true;
       return;
     }
 
     const estabaEditando = this.editandoPlanId !== null;
     const datos = this.productForm.getRawValue();
-    const price = Number(datos.precio.replace(/\D/g, ''));
+    const price = Number(datos.precio);
 
-    if (!Number.isSafeInteger(price)) {
-      this.mensaje = 'Ingresa un precio válido.';
+    if (!Number.isSafeInteger(price) || price <= 0) {
+      this.mensaje = 'Ingresa un precio entero positivo válido en CLP.';
       this.mensajeEsError = true;
       return;
     }
