@@ -1,59 +1,73 @@
 # UsoCloud
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Aplicación web de gestión y catálogo de servicios cloud desarrollada con Angular. Incluye catálogo de planes, acceso por roles, administración de planes, soporte y suscripciones simuladas.
 
-## Development server
+## Ejecución con Docker Compose
 
-To start a local development server, run:
+Requisitos: Docker Desktop (o Docker Engine con Docker Compose).
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Desde la raíz del proyecto, construye las imágenes e inicia la aplicación y la API:
 
 ```bash
-ng generate component component-name
+docker compose up --build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre la aplicación en [http://localhost:8082](http://localhost:8082). Para detener los servicios, ejecuta `docker compose down`.
+
+Compose levanta dos servicios:
+
+- **web**: aplicación Angular servida por Nginx en el puerto `80` del contenedor, publicado solo en `127.0.0.1:8082`.
+- **api**: JSON Server en el puerto interno `3000`; no publica un puerto en el host. Nginx reenvía las solicitudes `/api/` a este servicio.
+
+Los datos de la API se guardan en [`data/db.json`](./data/db.json). El volumen `./data:/data` monta ese directorio en el contenedor de la API, por lo que las operaciones sobre los planes persisten en el archivo del proyecto.
+
+### Cuentas demo
+
+Inicia sesión con cualquiera de estas cuentas de prueba:
+
+| Rol | Usuario | Contraseña |
+| --- | --- | --- |
+| Cliente | `cliente` | `Cliente123!` |
+| Soporte | `soporte` | `Soporte123!` |
+| Administrador | `admin` | `Admin123!` |
+
+Son credenciales locales de demostración, definidas por la aplicación; no deben reutilizarse en otros servicios.
+
+## Funcionalidades
+
+- Catálogo de planes por categoría y visualización de precios CLP.
+- Conversión referencial de CLP a USD usando el indicador del dólar de mindicador.cl.
+- Suscripción y pago simulados; no se procesan pagos reales ni se guardan datos de tarjetas.
+- Perfil y gestión de tickets de clientes.
+- Herramientas de soporte para administrar planes, usuarios y tickets.
+- Administración de cuentas y roles.
+
+Solo los **planes** usan la API REST de JSON Server. Las cuentas, tickets y suscripciones de demostración se mantienen en el almacenamiento local del navegador.
+
+## Desarrollo local
+
+Instala las dependencias con `npm ci` y ejecuta el servidor de desarrollo:
 
 ```bash
-ng generate --help
+npm start
 ```
 
-## Building
+La interfaz estará disponible en [http://localhost:4200](http://localhost:4200). El servidor Angular local no configura el proxy `/api`; para probar el flujo completo con JSON Server, ejecuta la aplicación con Docker Compose y accede por Nginx en el puerto `8082`.
 
-To build the project run:
+## Compilación y pruebas
+
+Compila la aplicación para producción:
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Ejecuta la suite Vitest una vez, sin modo watch:
 
 ```bash
-ng test
+npx ng test --watch=false
 ```
 
-## Running end-to-end tests
+## Documentación del código
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La documentación se consulta desde la plataforma web de la evaluación. Los archivos generados localmente con Compodoc no se almacenan en este repositorio.

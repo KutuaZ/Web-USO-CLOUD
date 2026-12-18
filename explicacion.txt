@@ -1,0 +1,45 @@
+USOCLOUD - EXPLICACION TECNICA
+
+1. LIBRERIAS Y HERRAMIENTAS
+
+Paquetes declarados en package.json:
+- Angular 22.2 (common, compiler, core, forms, platform-browser y router): framework de la interfaz, formularios reactivos y navegación.
+- RxJS ~7.8.0: composición de solicitudes HTTP y flujos asíncronos.
+- tslib ^2.3.0: funciones auxiliares del compilador TypeScript.
+- flatpickr ^4.6.13: selector de fechas en formularios de cuentas.
+- TypeScript ~6.0.2: lenguaje y compilador de la aplicación.
+- Angular CLI y @angular/build ^22.2.7, @angular/compiler-cli ^22.2.0: desarrollo, compilación y pruebas Angular.
+- Vitest ^5.0.0: ejecución de pruebas unitarias.
+- jsdom ^30.0.0: entorno DOM para las pruebas de componentes.
+- @compodoc/compodoc ^2.0.0: generación de documentación navegable del código Angular.
+- Prettier ^3.8.1: formateo de código.
+
+Herramientas y recursos usados fuera de las dependencias npm del proyecto:
+- JSON Server 0.17.4: se instala en la imagen de Docker de la API para exponer los planes como REST.
+- Bootstrap 5.3.8: estilos y componentes de interfaz, cargados desde CDN en src/index.html.
+- Bootstrap Icons 1.10.0: iconos de interfaz, cargados desde CDN en src/index.html.
+
+2. DOCUMENTACION GENERADA
+
+La documentación técnica navegable se consulta desde la plataforma web de la evaluación. Los archivos generados localmente con Compodoc no se conservan en este repositorio.
+
+3. BACKEND Y SERVICIOS EXTERNOS
+
+API local:
+- Archivo de datos: data/db.json, colección "planes".
+- Persistencia Docker Compose: el directorio local ./data se monta como /data en el servicio api.
+- La aplicación llama a /api/planes en Nginx, que reenvía las solicitudes al servicio JSON Server en el puerto interno 3000.
+- Nginx elimina el prefijo /api/ al reenviar; JSON Server recibe las rutas /planes y /planes/:id.
+- GET /api/planes: listar planes; admite filtro por categoría.
+- POST /api/planes: crear un plan.
+- PUT /api/planes/:id: actualizar un plan.
+- DELETE /api/planes/:id: eliminar un plan.
+
+API externa:
+- https://mindicador.cl/api/dolar: consulta el valor del dólar para la conversión referencial de precios CLP a USD.
+
+Las cuentas, tickets y suscripciones de demostración no se migran a JSON Server; la aplicación los conserva en el almacenamiento local del navegador. La suscripción es simulada y no se realizan pagos reales.
+
+4. ENLACES DEL PROYECTO
+
+No se encontró un enlace al repositorio ni a Trello en los archivos revisados del proyecto.

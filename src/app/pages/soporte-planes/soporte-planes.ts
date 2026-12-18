@@ -28,6 +28,7 @@ export class SoportePlanes implements OnInit {
   private readonly maxImageFileSize = 8 * 1024 * 1024;
   private readonly maxImageDimension = 1200;
 
+  /** Inicializa el formulario reactivo y sus validaciones. */
   constructor(
     private formBuilder: FormBuilder,
     private catalogService: CatalogService,
@@ -90,6 +91,7 @@ export class SoportePlanes implements OnInit {
     this.mensajeEsError = false;
   }
 
+  /** Carga un plan en el formulario y activa el modo de edición. */
   editarPlan(plan: PlanApi): void {
     this.imageSelectionToken++;
     this.editando = true;
@@ -108,6 +110,7 @@ export class SoportePlanes implements OnInit {
     this.mensajeEsError = false;
   }
 
+  /** Valida el formulario y crea o actualiza el plan en la API. */
   guardarPlan(): void {
     const category = this.categoriaSeleccionada;
     if (!category) {
