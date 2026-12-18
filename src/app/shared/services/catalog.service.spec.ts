@@ -70,4 +70,22 @@ describe('CatalogService', () => {
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush(null);
   });
+
+  it('propagates an HTTP error when the plans API is unavailable', () => {
+    let responseError: { status: number } | undefined;
+
+    service.obtenerPlanes().subscribe({
+      error: (error: { status: number }) => {
+        responseError = error;
+      }
+    });
+
+    const request = httpTesting.expectOne('/api/planes');
+    request.flush('API unavailable', {
+      status: 503,
+      statusText: 'Service Unavailable'
+    });
+
+    expect(responseError?.status).toBe(503);
+  });
 });
